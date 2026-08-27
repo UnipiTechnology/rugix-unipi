@@ -1,0 +1,7 @@
+description = "Install specific dependencies for RPI based Unipi products"
+dependencies = ["apt-repo"]
+
+[parameters]
+tmp_in_ram = { default = "no" }
+getty_on_fb = { default = "yes" }
+fwupdate_force = { default = "no" }

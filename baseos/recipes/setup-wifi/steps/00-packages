@@ -1,0 +1,5 @@
+wpasupplicant
+iw
+rfkill
+firmware-brcm80211
+bluez-firmware

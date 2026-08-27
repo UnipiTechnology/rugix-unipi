@@ -1,0 +1,3 @@
+description = "Unipi BSP disk layout for Zulu SBC: GPT, raw U-Boot blob + ext4 root"
+priority = -1000
+dependencies = ["pkg-essential"]

@@ -1,0 +1,7 @@
+description = """
+Ship the Unipi password-generator web page to `/boot/firmware`.
+Used for first setup on products where password is not generated during 
+assembly (Neuron).
+The static HTML page lets a user generate/set a password by inserting removable
+storage into a PC and opening the web page.
+"""

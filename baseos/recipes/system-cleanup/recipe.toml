@@ -1,0 +1,4 @@
+description = """
+Make sure the image is minimal in size.
+"""
+priority = -2000

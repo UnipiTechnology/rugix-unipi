@@ -1,0 +1,19 @@
+parent = "baseos"
+
+recipes = [
+    "unipi/apt-repo",
+    "unipi/pkg-essential",
+    "unipi/bsp-patron",
+    "pkg-altboot",
+    "setup-lte",
+    "update-regdb",
+    "system-cleanup",
+]
+
+[parameters."unipi/apt-repo"]
+product = "patron"
+non_free = "yes"
+
+[parameters."unipi/pkg-essential"]
+unipi_kernel_modules = "yes"
+firmware_misc_nonfree = "yes"

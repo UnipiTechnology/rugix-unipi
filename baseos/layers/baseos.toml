@@ -1,0 +1,13 @@
+parent = "unipi/unipi-bootstrap"
+
+recipes = [
+    "unipi-extra/resize-partition",
+    "unipi-extra/regenerate-host-ssh-keys",
+    "unipi-extra/systemd-setup-dhcp",
+    "unipi-extra/systemd-setup-network-traditional-names",
+
+    "rugix-extra/debian-setup-timesyncd",
+
+    "pkg-tools",
+    "setup-default-user",
+]

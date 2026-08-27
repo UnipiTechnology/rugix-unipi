@@ -1,0 +1,25 @@
+parent = "baseos"
+
+recipes = [
+    "unipi/apt-repo",
+    "unipi/bsp-neuron",
+    "unipi/setup-rpi",
+    "unipi/pkg-essential",
+    "unipi/pkg-firmware",
+    "setup-password-generator-web",
+    "setup-wifi",
+    "update-regdb",
+    "system-cleanup",
+]
+
+[parameters."unipi/apt-repo"]
+product = "neuron"
+non_free = "yes"
+
+[parameters."unipi/pkg-essential"]
+unipi_kernel_modules = "yes"
+
+[parameters."unipi/setup-rpi"]
+tmp_in_ram = "yes"
+getty_on_fb = "yes"
+fwupdate_force = "no"

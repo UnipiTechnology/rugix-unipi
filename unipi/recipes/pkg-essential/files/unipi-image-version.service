@@ -1,0 +1,12 @@
+[Unit]
+Description=Expose image version/name under Unipi paths
+After=local-fs.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/unipi/unipi-image-version.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

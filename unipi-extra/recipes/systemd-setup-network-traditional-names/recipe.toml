@@ -1,0 +1,1 @@
+description = "Use traditional network interface names (eth0) instead of systemd predictable names"

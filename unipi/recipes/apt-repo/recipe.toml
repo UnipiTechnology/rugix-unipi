@@ -1,0 +1,10 @@
+description = "Add Unipi apt repository"
+priority = 1000
+
+[parameters]
+# Product name selects the Unipi apt component (e.g. `edge`, `neuron`, `patron`,
+# `g1`, `iris`, `unipi1`, `zulu`). Set per board layer.
+# In layers used in multi-product builds, keep empty.
+product = { default = "" }
+# Add non-free to default debian apt components
+non_free = { default = "no" }

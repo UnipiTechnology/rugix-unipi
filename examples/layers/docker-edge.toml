@@ -1,0 +1,9 @@
+parent = "baseos/baseos-edge"
+
+recipes = [
+    "pkg-docker",
+    "baseos/system-cleanup",
+]
+
+[parameters.pkg-docker]
+runtime = "podman"

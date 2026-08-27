@@ -1,0 +1,39 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { path = "../unipi" }
+unipi-extra = { path = "../unipi-extra" }
+
+# `packagings` lists the update archive formats produced for a system. It is
+# read by run-builder (rugix-bakery ignores it) and maps each name to
+# packaging/<name>/make-<name>.sh, whose outputs are collected into
+# build/<system>/packaging/. A system without packagings falls back to
+# attaching the raw system.img.
+
+[systems.baseos-edge]
+layer = "baseos-edge"
+architecture = "arm64"
+target = "bsp"
+packagings = ["swu"]
+
+# Neuron is Raspberry Pi based and has no U-Boot/altboot update path, so no SWU
+# archive is produced. Instead the `raw` packaging rebuilds the reference
+# unipi-image-builder raw image (128 MiB FAT firmware partition + minimized ext4
+# root, fdisk partition table) and ships it as baseos-neuron.zip.
+[systems.baseos-neuron]
+layer = "baseos-neuron"
+architecture = "arm64"
+target = "bsp"
+packagings = ["raw"]
+
+[systems.baseos-gate]
+layer = "baseos-gate"
+architecture = "arm64"
+target = "bsp"
+packagings = ["swu"]
+
+[systems.baseos-patron]
+layer = "baseos-patron"
+architecture = "arm64"
+target = "bsp"
+packagings = ["swu"]
+

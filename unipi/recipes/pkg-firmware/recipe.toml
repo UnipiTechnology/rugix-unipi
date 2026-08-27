@@ -1,0 +1,4 @@
+description = "Installs firmware for on-board MCUs"
+
+[parameters]
+led_proxy = { default = "no" }

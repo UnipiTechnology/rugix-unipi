@@ -1,0 +1,13 @@
+[Match]
+# ethX under network-traditional-names; en* as a fallback for predictable names.
+Name=eth*
+Name=en*
+
+[Network]
+DHCP=yes
+MulticastDNS=yes
+LinkLocalAddressing=fallback
+
+[DHCPv4]
+ClientIdentifier=mac
+UseHostname=no

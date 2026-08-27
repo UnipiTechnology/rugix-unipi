@@ -1,0 +1,2 @@
+description = "WiFi support via wpa_supplicant configured for wlan0"
+dependencies = ["update-regdb"]

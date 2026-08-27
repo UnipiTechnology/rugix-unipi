@@ -1,0 +1,27 @@
+# Rugix BSP disk layout for Unipi Patron PLC (single-boot, no A/B).
+#
+# Patron is an i.MX 8M Mini PLC built on the Zulu SBC. Same disk geometry as
+# Zulu (GPT, U-Boot raw blob @ 33 KiB, single ext4 root, bootable for
+# `bootflow scan -b`), but the Patron `unipi-u-boot` package installs the blob
+# as `signed-flash.bin` (signed variant) rather than `flash.bin`.
+#
+# The [packaging.swu] table is ignored by rugix-bakery and read by make-swu.sh.
+
+bsp = { name = "unipi-patron", architecture = "arm64" }
+
+[packaging.swu]
+mmcdev = "/dev/mmcblk2"
+hardware_compatibility = ["1.0", "2.0"]
+
+[image.layout]
+type = "gpt"
+
+[[image.layout.raw_blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-zulu/signed-flash.bin"
+offset = "33k"
+
+[[image.layout.partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+root = "system"
+bootable = true

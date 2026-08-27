@@ -1,0 +1,14 @@
+description = """
+BaseOS tools and utilities: configurable system, network, and general-purpose
+tool groups, Unipi-specific tools, and text editors.
+"""
+dependencies = ["unipi/apt-repo"]
+
+[parameters]
+system_tools = { default = "yes" }
+network_tools = { default = "yes" }
+utilities = { default = "yes" }
+unipi_tools = { default = "yes" }
+vim = { default = "yes" }
+nano = { default = "yes" }
+mc = { default = "yes" }

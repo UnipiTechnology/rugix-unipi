@@ -1,0 +1,9 @@
+description = "Install Unipi essential packages"
+dependencies = ["apt-repo"]
+
+[parameters]
+unipi_kernel_modules = { default = "no" }
+tpm2_support = { default = "no" }
+os_configurator = { default = "yes" }
+# i.MX Wi-Fi/BT firmware
+firmware_misc_nonfree = { default = "no" }

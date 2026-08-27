@@ -1,0 +1,12 @@
+parent = "baseos"
+
+recipes = [
+    "unipi/apt-repo",
+    "unipi/pkg-essential",
+    "unipi/bsp-gate",
+    "pkg-altboot",
+    "system-cleanup",
+]
+
+[parameters."unipi/apt-repo"]
+product = "g1"

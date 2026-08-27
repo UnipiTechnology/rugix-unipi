@@ -1,0 +1,1 @@
+description = "Make systemd-networkd-wait-online succeed when ANY interface is up"

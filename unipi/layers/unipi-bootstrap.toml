@@ -1,0 +1,10 @@
+parent = "core/debian-trixie"
+
+recipes = [
+    "apt-repo"
+]
+
+# WARN: do NOT pass product to bootstrap to avoid dependency 
+# of children layers on specific product
+# [parameters."apt-repo"]
+# product = "edge"

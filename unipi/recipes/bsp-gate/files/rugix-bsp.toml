@@ -1,0 +1,33 @@
+# Rugix BSP disk layout for Unipi Gate / G1 (single-boot, no A/B).
+#
+# The [packaging.swu] table is ignored by rugix-bakery and read by make-swu.sh.
+
+bsp = { name = "unipi-gate", architecture = "arm64" }
+
+[packaging.swu]
+mmcdev = "/dev/mmcblk1"
+hardware_compatibility = ["1.0", "2.0"]
+
+[image.layout]
+type = "gpt"
+
+# Raw U-Boot blobs written at fixed byte offsets before the partitions.
+# Rugix starts the first partition after the highest blob end (aligned), so
+# the `start_sector: 32768` of the image-builder is implicit here.
+[[image.layout.raw_blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-g1/idbloader.img"
+offset = "32k"
+
+[[image.layout.raw_blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-g1/u-boot.itb"
+offset = "8192k"
+
+# Partition 1: root filesystem (ext4).
+# Marked bootable so u-boot's `bootflow scan -b` scans this partition and finds
+# `/boot/boot.scr` (generated from `/etc/bootcmd.d` by this recipe's install
+# step). No fixed size — rugix sizes it to fit the content.
+[[image.layout.partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+root = "system"
+bootable = true
