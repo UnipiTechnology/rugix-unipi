@@ -44,15 +44,9 @@ Available packagings:
 
 - `swu` — SWUpdate update archive (`<system>.zip`) for the U-Boot/altboot
   systems (`baseos-edge`, `baseos-gate`, `baseos-patron`).
-- `raw` — reference-format raw disk image for systems without an update path
-  (`baseos-neuron`). `unipi/packaging/raw/make-raw.sh` rebuilds the image from
-  the BSP layout the way the standalone unipi-image-builder did: contiguous
-  partitions from sector 2048, a FAT firmware partition at its declared size, an
-  ext4 root filesystem preallocated at content + 10% and minimized with
-  `resize2fs -M` (so it stays ~1.1x the content), `/boot/firmware` excluded
-  from the root filesystem, and the image truncated to the end of the last
-  partition plus 33 sectors. The result is shipped as `<system>.zip` containing
-  `<system>.img`.
+- `raw` — raw disk image for systems without an update path (`baseos-neuron`):
+  the image rugix-bakery already baked (`build/<system>/system.img`), shipped as
+  `system.raw.zip` (containing `system.raw`).
 - `sbom` — image SBOM, generated as a post-processing step from the baked root
   filesystem (the flow of the standalone unipi-image-builder's
   `packaging/sbom/`). `unipi/packaging/sbom/make-sbom.sh` extracts the root
@@ -63,8 +57,6 @@ Available packagings:
   during the bake (`build/<system>/sbom.cdx.json`, consumed by the CI
   DependencyTrack jobs) and ships `<system>.cdx.json`, `<system>.vex.json` and
   `<system>.sbom.zip`. Requires trivy on the host; runs outside the container.
-  the BSP layout the way the standalone unipi-image-builder did. 
-  The result is shipped as `<system>.zip` containing `<system>.img`.
 
 Use `./run-builder package <system> <name>` to (re)build a single packaging from
 an existing image.

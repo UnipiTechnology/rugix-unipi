@@ -16,9 +16,8 @@ target = "bsp"
 packagings = ["swu"]
 
 # Neuron is Raspberry Pi based and has no U-Boot/altboot update path, so no SWU
-# archive is produced. Instead the `raw` packaging rebuilds the reference
-# unipi-image-builder raw image (128 MiB FAT firmware partition + minimized ext4
-# root, fdisk partition table) and ships it as baseos-neuron.zip.
+# archive is produced. Instead the `raw` packaging ships the image baked by
+# rugix-bakery as system.raw.zip.
 [systems.baseos-neuron]
 layer = "baseos-neuron"
 architecture = "arm64"

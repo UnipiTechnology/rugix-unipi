@@ -1,0 +1,15 @@
+software = {
+  version = "{{ version }}";
+  description = "U-boot update for Unipi {{ platform_name | upper }} based PLC/gateway";
+  hardware-compatibility: [ {{ hardware_compatibility | map("tojson") | join(", ") }} ];
+
+  {{ platform_name }} = {
+    images: (
+{% for img in uboot_images %}        {
+            filename = "{{ img.filename }}";
+            device = "{{ img.device }}";
+            offset = "{{ img.offset }}";
+        }{{ "," if not loop.last }}
+{% endfor %}    );
+  };
+}
