@@ -28,17 +28,17 @@ formats declared for that system in `rugix-bakery.toml`:
 layer = "baseos-edge"
 architecture = "arm64"
 target = "bsp"
-packagings = ["swu"]
+packagings = ["swu", "sbom"]
 ```
 
 Each name maps to `packaging/<name>/make-<name>.sh`, searched in the project
 directory and in every repository declared under `[repositories]`. The script is
 invoked as `make-<name>.sh <system>` inside the rugix-bakery container, with
 `RUGIX_PACKAGING_DIR` pointing at `build/<system>/packaging/`; it writes its
-deliverables there. `run-builder` then writes a `manifest.json` listing what each
-packaging produced. A system that declares no packagings falls back to attaching
-the raw `system.img`. A declared packaging whose script cannot be found fails the
-build.
+deliverables there. The `sbom` packaging is the exception: it runs on the host,
+not in the container. `run-builder` then writes a `manifest.json` listing what
+each packaging produced. A system that declares no packagings falls back to attaching
+the raw `system.img`. A declared packaging whose script cannot be found fails the build.
 
 Available packagings:
 
@@ -51,11 +51,6 @@ Available packagings:
   filesystem (the flow of the standalone unipi-image-builder's
   `packaging/sbom/`). `unipi/packaging/sbom/make-sbom.sh` extracts the root
   filesystem partition tar from `build/<system>/filesystems/`, runs
-  `trivy rootfs --pkg-types os,library`, enriches the CycloneDX with per-package
-  provenance/CPE (`enrich-cdx.py`) and adapts the kernel VEX (`gen-vex.py`, both
-  ported from the image builder). It overwrites the syft SBOM rugix-bakery emits
-  during the bake (`build/<system>/sbom.cdx.json`, consumed by the CI
-  DependencyTrack jobs) and ships `<system>.cdx.json`, `<system>.vex.json` and
   `<system>.sbom.zip`. Requires trivy on the host; runs outside the container.
 
 Use `./run-builder package <system> <name>` to (re)build a single packaging from

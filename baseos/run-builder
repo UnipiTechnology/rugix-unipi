@@ -227,7 +227,15 @@ run_packagings() {
                 return 1
             fi
             echo ">>> Packaging '${name}'..."
-            run_in_bakery "cd /project && RUGIX_PACKAGING_DIR=/project/${out_dir} '${script}' '${system}'" || return 1
+            if [ "$name" = "sbom" ]; then
+                # SBOM generation runs on the host, not in the bakery container:
+                # trivy and python3 live on the runner image, and the bakery
+                # image ships neither (only syft). The step post-processes the
+                # already-baked build/<system>/ output, so it needs no container.
+                RUGIX_PACKAGING_DIR="$(pwd)/${out_dir}" "${script}" "${system}" || return 1
+            else
+                run_in_bakery "cd /project && RUGIX_PACKAGING_DIR=/project/${out_dir} '${script}' '${system}'" || return 1
+            fi
         fi
         printf '%s\n' "$name" > "${WORK_TMP}/name.${idx}"
         ( cd "$out_dir" && find . -mindepth 1 -maxdepth 1 ! -name manifest.json | sed 's|^\./||' | sort ) > "${WORK_TMP}/files.${idx}"

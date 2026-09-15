@@ -8,12 +8,16 @@ unipi-extra = { path = "../unipi-extra" }
 # packaging/<name>/make-<name>.sh, whose outputs are collected into
 # build/<system>/packaging/. A system without packagings falls back to
 # attaching the raw system.img.
+#
+# `sbom` is a post-processing packaging: it regenerates the image SBOM from the
+# baked root filesystem with trivy (replacing the syft SBOM rugix-bakery emits
+# during the bake) and ships it alongside the update archive.
 
 [systems.baseos-edge]
 layer = "baseos-edge"
 architecture = "arm64"
 target = "bsp"
-packagings = ["swu"]
+packagings = ["swu", "sbom"]
 
 # Neuron is Raspberry Pi based and has no U-Boot/altboot update path, so no SWU
 # archive is produced. Instead the `raw` packaging ships the image baked by
@@ -22,17 +26,17 @@ packagings = ["swu"]
 layer = "baseos-neuron"
 architecture = "arm64"
 target = "bsp"
-packagings = ["raw"]
+packagings = ["raw", "sbom"]
 
 [systems.baseos-gate]
 layer = "baseos-gate"
 architecture = "arm64"
 target = "bsp"
-packagings = ["swu"]
+packagings = ["swu", "sbom"]
 
 [systems.baseos-patron]
 layer = "baseos-patron"
 architecture = "arm64"
 target = "bsp"
-packagings = ["swu"]
+packagings = ["swu", "sbom"]
 
