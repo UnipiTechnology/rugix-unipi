@@ -1,0 +1,55 @@
+name: Bootstrap Check
+
+# End-to-end check of the published bootstrap flow: bootstrap a project with
+# bootstrap.sh, then bake it with rugix-bakery in the bakery container — the same
+# thing an external user does.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+env:
+  RUGIX_BAKERY_IMAGE: ghcr.io/unipitechnology/rugix-bakery:branch-unipi-downstream
+
+jobs:
+  bootstrap-check:
+    name: Bootstrap and bake the example project
+    runs-on: ubuntu-26.04-arm
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up rootless podman
+        run: |
+          set -euo pipefail
+          command -v podman >/dev/null 2>&1 || {
+            sudo apt-get update
+            sudo apt-get install -y podman
+          }
+          if ! grep -q "^$(id -un):" /etc/subuid; then
+            sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$(id -un)"
+          fi
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
+      - name: Log in to the container registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bootstrap and bake
+        env:
+          # The revision under test: the pull request branch, or the pushed
+          # branch otherwise. The check retargets the repository manifests to it.
+          RECIPE_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: tests/bootstrap-check.sh ci-project
