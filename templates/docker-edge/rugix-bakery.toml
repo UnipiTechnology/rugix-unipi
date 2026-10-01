@@ -1,0 +1,36 @@
+# Docker-on-Edge template.
+#
+# Seeded with:
+#   rugix-bakery init --template-repo <this repository> docker-edge
+# (external templates are installed into a fresh project by copying the
+# template directory, see README; or use the share-dir init flow)
+#
+# Bake with:
+#   ./run-bakery bake system docker-edge --release-version <version>
+
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+#
+# Local development against a sibling checkout of this repository — comment the
+# Git entries out and point `unipi` at the local checkout instead. Paths resolve
+# inside the bakery container; if the checkout lives outside the project, bind-
+# mount it (e.g. DOCKER_FLAGS="-v /abs/path/unipi:/project/deps/unipi") and use
+# `path = "deps/unipi"`.
+# unipi = { path = "deps/unipi" }
+
+[systems.docker-edge]
+layer = "docker-edge"
+architecture = "arm64"
+
+[systems.docker-edge.rules.release]
+uses = "unipi/release-baseos"
+inputs.layout = { path = "layouts/edge.toml" }
+parameters.image-name = "docker-edge"
+parameters.mmcdev = "/dev/mmcblk0"
+
+[systems.docker-edge.outputs]
+"system-docker-edge.img" = { rule = { node = "release", output = "image" } }
+"update-docker-edge.zip" = { rule = { node = "release", output = "update.zip" } }
+"sbom-docker-edge.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-docker-edge.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }

@@ -1,0 +1,27 @@
+parent = "unipi-bootstrap"
+
+recipes = [
+    "rugix-extra/debian-setup-timesyncd",
+    # regnerate host keys on when MAC change
+    "svc-autoreprovision-host-keys",
+    # schedule resize of the last partition
+    "svc-autoresize-partition",
+    # journals are not written to disk
+    "cfg-journald-volatile",
+    # enable dhcp and dns
+    "cfg-systemd-dhcp-dns",
+    # use eth0 instead of enp1s0
+    "cfg-systemd-simple-interface-names",
+    # install administration tools
+    "pkg-tools",
+    "core/set-hostname",
+    # package placeholder image version and name to the filesystem
+    "img-version"
+]
+
+[parameters."core/set-hostname"]
+hostname = "unipi"
+
+[parameters.img-version]
+image_name = "baseos-local"
+image_version = "dev"

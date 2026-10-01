@@ -1,2 +1,0 @@
-description = "LTE modem support (Unipi LTE adapters)"
-dependencies = ["update-regdb"]

@@ -1,0 +1,34 @@
+parent = "baseos-user"
+
+recipes = [
+	"apt-repo",
+    "platform-unipi",
+    "platform-rpi",
+    "pkg-firmware",
+    "pkg-altboot",
+    "cfg-radio",
+    "img-cleanup",
+    "img-baseos-postinst",
+]
+
+[parameters.apt-repo]
+product = "edge"
+non_free = "yes"
+
+[parameters.platform-unipi]
+unipi_kernel_modules = "yes"
+tpm2_support = "yes"
+
+[parameters.img-baseos-postinst]
+config_txt = "yes"
+
+[parameters.platform-rpi]
+getty_on_fb = "yes"
+
+[parameters.pkg-firmware]
+led_proxy = "yes"
+
+[parameters.cfg-radio]
+wifi = "yes"
+lte = "yes"
+bluetooth = "yes"

@@ -1,0 +1,5 @@
+description="Create /etc/unipi_image_name and /etc/unipi_image_version"
+
+[parameters]
+image_name = { }
+image_version = { }

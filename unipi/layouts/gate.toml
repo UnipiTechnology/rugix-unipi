@@ -1,0 +1,28 @@
+# Unipi BaseOS disk layout for the G1 gateway (single-boot, no A/B).
+#
+# The single source of geometry is this plain `ImageLayout` document. It is a
+# project file, bound per system into the `layout` input of
+# `unipi/release-baseos` (`inputs.layout` in `rugix-bakery.toml`) and consumed
+# by core/image-layout, core/image-populate-partitions and unipi/bundle-swu.
+# Packaging facts (target device, hardware compatibility) are rule parameters
+# of the `bundle` rule-parameter chain in unipi/release-baseos, not files.
+#
+# Rockchip-style raw bootstrap: idbloader at 32k, u-boot.itb at 8192k; the
+# bytes live in the layer tree at the paths below (core/image-layout reads
+# them from the `layer` input, bundle-swu packs them into uboot.swu).
+
+type = "gpt"
+
+[[raw-blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-g1/idbloader.img"
+offset = "32k"
+
+[[raw-blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-g1/u-boot.itb"
+offset = "8192k"
+
+[[partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+root = "system"
+bootable = true

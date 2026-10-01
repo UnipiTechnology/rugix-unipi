@@ -1,0 +1,24 @@
+# Unipi BaseOS disk layout for Patron (single-boot, no A/B).
+#
+# The single source of geometry is this plain `ImageLayout` document. It is a
+# project file, bound per system into the `layout` input of
+# `unipi/release-baseos` (`inputs.layout` in `rugix-bakery.toml`) and consumed
+# by core/image-layout, core/image-populate-partitions and unipi/bundle-swu.
+# Packaging facts (target device, hardware compatibility) are rule parameters
+# of the `bundle` rule-parameter chain in unipi/release-baseos, not files.
+#
+# The U-Boot blob is written raw at its flash offset; its bytes live in the
+# layer tree at the path below (core/image-layout reads it from the `layer`
+# input, bundle-swu packs it into uboot.swu).
+
+type = "gpt"
+
+[[raw-blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-zulu/signed-flash.bin"
+offset = "33k"
+
+[[partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+root = "system"
+bootable = true

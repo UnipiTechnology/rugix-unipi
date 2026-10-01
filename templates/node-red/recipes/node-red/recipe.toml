@@ -1,0 +1,4 @@
+description = "Install Node-RED"
+
+[parameters]
+version = { default = "", description = "Node-RED version to install (e.g. 4.0.6); empty installs the latest from npm." }

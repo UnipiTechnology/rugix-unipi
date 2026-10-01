@@ -1,0 +1,5 @@
+parent = "baseos-system"
+
+recipes = [
+    "cfg-default-user",
+]

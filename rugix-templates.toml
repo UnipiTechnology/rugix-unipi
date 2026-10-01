@@ -1,0 +1,21 @@
+# Rugix Bakery project templates shipped by this repository.
+#
+# Used with:
+#   rugix-bakery init \
+#     --template-repo https://github.com/UnipiTechnology/rugix-unipi \
+#     --template <name>
+#
+# Each entry names a directory (relative to the repository root) whose
+# contents are copied into the new project directory.
+
+[docker-edge]
+description = "Docker (via Podman) on a Unipi Edge controller — project-local recipe layered on the Unipi BaseOS edge layer."
+path = "templates/docker-edge"
+
+[node-red]
+description = "Node-RED on a Unipi Edge controller — project-local recipe on the Unipi BaseOS edge layer, installs Node-RED from npm."
+path = "templates/node-red"
+
+[edge-ab]
+description = "A/B (dual-slot) bringup layout for a Unipi Edge controller — raw image with two identical rootfs slots; switchboot handles slot selection, update flows are left out."
+path = "templates/edge-ab"

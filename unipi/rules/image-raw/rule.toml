@@ -1,0 +1,15 @@
+description = "Package the baked raw disk image as a flashable zip (system.raw.zip)."
+category = "Image Packaging"
+
+[inputs.image]
+kind = "file"
+description = "Assembled raw disk image (system.img)."
+
+[execution]
+type = "run"
+command = ["/bin/sh", "/run/rugix/bakery/work/rule/make-raw.sh"]
+
+[execution.outputs."system.raw.zip"]
+kind = "file"
+path = "system.raw.zip"
+description = "Flat zip whose sole member is the raw disk image, named `system.raw`."

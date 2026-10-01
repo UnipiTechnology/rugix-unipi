@@ -1,0 +1,26 @@
+description = "Generate the enriched trivy CycloneDX SBOM and kernel VEX from baked system artifacts."
+category = "Image Packaging"
+
+[inputs."rootfs"]
+kind = "directory"
+description = "Baked partition artifacts; the root filesystem tar is scanned."
+
+[execution]
+type = "run"
+env = "trivy"
+command = ["/bin/sh", "/run/rugix/bakery/work/rule/make-sbom.sh"]
+
+[execution.outputs."sbom.cdx.json"]
+kind = "file"
+path = "sbom.cdx.json"
+description = "Enriched trivy CycloneDX SBOM (canonical, replaces the bakery SBOM)."
+
+[execution.outputs."sbom.vex.json"]
+kind = "file"
+path = "sbom.vex.json"
+description = "Kernel VEX adapted to the image SBOM (possibly empty)."
+
+[execution.outputs."sbom.zip"]
+kind = "file"
+path = "sbom.zip"
+description = "Archive with sbom/<system>.cdx.json and sbom/<system>.vex.json (reference shape)."

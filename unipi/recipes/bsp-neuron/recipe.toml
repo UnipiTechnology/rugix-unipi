@@ -1,3 +1,0 @@
-description = "Unipi BSP disk layout for Neuron: MBR, FAT boot + ext4 root"
-priority = -1000
-dependencies = ["pkg-essential"]

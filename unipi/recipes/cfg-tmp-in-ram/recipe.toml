@@ -1,0 +1,4 @@
+description = "Mount tmp to RAM"
+
+[parameters]
+size = { default = "150m" }
