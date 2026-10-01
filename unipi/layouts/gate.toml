@@ -1,0 +1,15 @@
+type = "gpt"
+
+[[raw-blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-g1/idbloader.img"
+offset = "32k"
+
+[[raw-blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-g1/u-boot.itb"
+offset = "8192k"
+
+[[partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+root = "system"
+bootable = true

@@ -1,0 +1,47 @@
+# Unipi Edge A/B bringup layout (MBR): FAT boot + two rootfs slots.
+#
+# The single source of geometry is this plain `ImageLayout` document, bound
+# into the `layout` input of `unipi/release-baseos` (`inputs.layout` in this
+# project's rugix-bakery.toml) and consumed by core/image-layout,
+# core/image-populate-partitions, and (when an update flow is present)
+# unipi/bundle-swu.
+#
+# Slot switching — the note this template is drawn for — is done by
+# **switchboot**: the active slot is selected through the MBR bootable flag
+# on the two slot primaries (switchboot maps A=2 / B=3; u-boot boots it with
+# `bootflow scan -b`), together with its slot-bootcount failover logic.
+# switchboot keeps its mark/state on a data partition that real deployments
+# add on top of this bringup shape — this template deliberately stops at
+# the raw A/B geometry: no RAUC, no fleet tooling, no state/project
+# partitions. For a full update flow on this layout, see the `ab-support`
+# recipe and the `unipi-internal/bundle-rauc` wiring in the mervis-qbee
+# demo (unipi-rugix-images/demos/mervis-qbee).
+#
+# Both slots are populated identically at bake time from the same rootfs
+# (`root = "system"` twice), so the image boots either slot as-is.
+
+type = "mbr"
+
+# p1: Boot (FAT32) — raspi firmware + Unipi boot artifacts, rooted at
+# /boot/firmware of the rootfs.
+[[partitions]]
+size = "128MiB"
+filesystem = { type = "fat32" }
+type = "0c"
+root = "system/boot/firmware"
+
+# p2: Rootfs slot A (ext4) — the bootable primary; switchboot boots the
+# partition carrying the MBR bootable flag.
+[[partitions]]
+size = "1GiB"
+filesystem = { type = "ext4", additional-options = ["-L", "system-a"] }
+type = "83"
+root = "system"
+bootable = true
+
+# p3: Rootfs slot B (ext4) — standby slot, identical content.
+[[partitions]]
+size = "1GiB"
+filesystem = { type = "ext4", additional-options = ["-L", "system-b"] }
+type = "83"
+root = "system"

@@ -1,0 +1,18 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+[systems.edge]
+layer = "customized"
+architecture = "arm64"
+
+[systems.edge.rules.release]
+uses = "unipi/release-baseos"
+inputs.layout = { path = "layouts/edge.toml" }
+parameters.image-name = "bootstrap-edge"
+parameters.mmcdev = "/dev/mmcblk0"
+
+[systems.edge.outputs]
+"system-edge.img" = { rule = { node = "release", output = "image" } }
+"sbom-edge-ab.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-edge-ab.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }

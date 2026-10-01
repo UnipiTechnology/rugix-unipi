@@ -1,6 +1,0 @@
-Types: deb
-URIs: https://repo.unipi.technology/debian
-Suites: trixie
-Components: unimodules-main neuron-main
-Architectures: arm64
-Signed-By: /usr/share/keyrings/unipi_next.asc

@@ -1,0 +1,7 @@
+description = "Radio support - LTE, Wifi, BT"
+
+[parameters]
+wifi = { default = "no" }
+lte = { default = "no" }
+bluetooth = { default = "no" }
+

@@ -1,2 +1,5 @@
 name = "unipi"
 description = "Bringup recipes for Unipi controllers and gateways"
+
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }

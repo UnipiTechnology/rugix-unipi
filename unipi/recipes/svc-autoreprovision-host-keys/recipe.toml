@@ -1,0 +1,12 @@
+description = """
+Regenerate host keys on first boot and whenever the disk is cloned to a different device.
+"""
+
+#Detects cloning by comparing the primary NIC MAC; strips and regenerates keys on mismatch.
+#
+#1. Makes sshd-keygen.service run when a volatile trigger file exists.
+#2. Injects itself before sshd-keygen.service.
+#3. Checks for a change in MAC address.
+#4. Triggers regeneration by creating the trigger file.
+#
+#Similar to rugix-core's ssh recipe, but not direct replacement.

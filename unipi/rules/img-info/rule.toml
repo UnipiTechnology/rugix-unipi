@@ -1,0 +1,22 @@
+description = "Stamp the Unipi legacy image identity files from the rugix release identity."
+category = "System Information"
+
+[inputs.tree]
+kind = "directory"
+description = "Layer-built root filesystem tree to stamp."
+
+[inputs.context]
+kind = "file"
+description = "Bake build context (build-context.json) carrying the release identity."
+
+[parameters.image-name]
+description = "Unipi product image name, e.g. baseos_edge. Written to /usr/share/unipi-info/unipi_image_name and /etc/unipi_image_name. The image version always comes from the build context's release-version."
+
+[execution]
+type = "run"
+command = ["/bin/bash", "/run/rugix/bakery/work/rule/stamp-img-info.sh"]
+
+[execution.outputs.tree]
+kind = "directory"
+path = "tree"
+description = "The input tree extended with the stamped Unipi image identity files."

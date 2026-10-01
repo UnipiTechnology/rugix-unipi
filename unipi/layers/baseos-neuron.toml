@@ -1,0 +1,21 @@
+parent = "baseos-user"
+
+recipes = [
+    "apt-repo",
+    "platform-rpi",
+    "platform-unipi",
+    "pkg-firmware",
+    "img-password-generator-web",
+    "img-cleanup",
+]
+
+[parameters.apt-repo]
+product = "neuron"
+non_free = "no"
+
+[parameters.platform-unipi]
+unipi_kernel_modules = "yes"
+u_boot = "no"
+
+[parameters.platform-rpi]
+getty_on_fb = "yes"

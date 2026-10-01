@@ -1,0 +1,13 @@
+description = "Setup default user with factory/custom password and ssh keys"
+
+[parameters]
+username = { default = "unipi" }
+# Provision the password on first boot from GPP factory data 
+factory_default_password = { default = "yes" }
+# Optional build-time password. Empty (default) leaves the account locked
+# until first-boot provisioning of the factory password (or permanently if that's disabled).
+# A pre-hashed crypt string may be given with the `|<n>|` prefix convention,
+# e.g. `|6|$salt$hash` is interpreted as `$6$salt$hash`.
+password = { default = "" }
+# Optional newline-separated authorized SSH keys for the user.
+authorized_keys = { default = "" }

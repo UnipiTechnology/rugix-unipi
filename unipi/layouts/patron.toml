@@ -1,0 +1,11 @@
+type = "gpt"
+
+[[raw-blobs]]
+file = "roots/system/usr/lib/u-boot/unipi-zulu/signed-flash.bin"
+offset = "33k"
+
+[[partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+root = "system"
+bootable = true

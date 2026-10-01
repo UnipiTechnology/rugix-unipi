@@ -1,0 +1,60 @@
+description = "Assemble the SWUpdate altboot full-install zip from baked system artifacts."
+category = "Update Bundles"
+
+[inputs.image]
+kind = "file"
+description = "Assembled disk image — partition geometry via sfdisk."
+
+[inputs.partitions]
+kind = "directory"
+description = "Populated partition images (partition-<n>.img), from core/image-populate-partitions."
+
+[inputs."rootfs.tar"]
+kind = "file"
+description = "PAX tar of the root filesystem tree (what the rootfs partition is populated with)."
+
+[inputs.layer]
+kind = "directory"
+description = "Layer tree — holds U-Boot raw blobs at their ImageLayout file paths."
+
+[inputs.layout]
+kind = "file"
+description = "Plain Rugix ImageLayout TOML — the same file consumed by core/image-layout and core/image-populate-partitions."
+
+[inputs."sbom.cdx.json"]
+kind = "file"
+description = "CycloneDX SBOM embedded under sbom/ in the update zip."
+
+[inputs."sbom.vex.json"]
+kind = "file"
+description = "Kernel VEX embedded under sbom/ in the update zip."
+
+[inputs.context]
+kind = "file"
+description = "Build context (system name, release version)."
+
+[parameters.platform]
+default = ""
+description = "Override the SWU platform name (empty = derived from the system name, 'baseos-edge' to 'edge')."
+
+[parameters.image-name]
+default = ""
+description = "Unipi product image name (e.g. baseos-edge) — prefixes the sbom/ member names in the update zip."
+
+[parameters.hardware-compatibility]
+default = ""
+description = "sw-description hardware-compatibility entries, comma-separated."
+
+[parameters.mmcdev]
+default = ""
+description = "Target device, e.g. /dev/mmcblk0"
+
+[execution]
+type = "run"
+env = "swu"
+command = ["/bin/bash", "/run/rugix/bakery/work/rule/make-swu.sh"]
+
+[execution.outputs."update.zip"]
+kind = "file"
+path = "update.zip"
+description = "Flat SWUpdate update zip (altboot payload + archive.swu, plus uboot.swu on blob platforms)."

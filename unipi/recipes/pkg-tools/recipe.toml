@@ -1,0 +1,11 @@
+description = "Install administration tools"
+dependencies = ["apt-repo"]
+
+[parameters]
+system_tools = { default = "yes" }
+network_tools = { default = "yes" }
+utilities = { default = "yes" }
+unipi_tools = { default = "yes" }
+vim = { default = "yes" }
+nano = { default = "yes" }
+mc = { default = "yes" }

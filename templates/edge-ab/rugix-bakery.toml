@@ -1,0 +1,27 @@
+# Unipi Edge A/B bringup template.
+#
+# Seeded with:
+#   cp -r templates/edge-ab/. <my-project>/
+# (external repos are not supported by `run-bakery init` directly)
+#
+# Bake with:
+#   ./run-bakery bake system edge-ab --release-version <version>
+
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+[systems.edge-ab]
+layer = "unipi/baseos-edge"
+architecture = "arm64"
+
+[systems.edge-ab.rules.release]
+uses = "unipi/release-baseos"
+inputs.layout = { path = "layouts/edge-ab.toml" }
+parameters.image-name = "baseos-edge-ab"
+parameters.mmcdev = "/dev/mmcblk0"
+
+[systems.edge-ab.outputs]
+"system-edge-ab.img" = { rule = { node = "release", output = "image" } }
+"sbom-edge-ab.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-edge-ab.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }

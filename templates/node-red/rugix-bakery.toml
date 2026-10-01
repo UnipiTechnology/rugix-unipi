@@ -1,0 +1,19 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+[systems.node-red]
+layer = "node-red"
+architecture = "arm64"
+
+[systems.node-red.rules.release]
+uses = "unipi/release-baseos"
+inputs.layout = { path = "layouts/edge.toml" }
+parameters.image-name = "node-red"
+parameters.mmcdev = "/dev/mmcblk0"
+
+[systems.node-red.outputs]
+"system-node-red.img" = { rule = { node = "release", output = "image" } }
+"update-node-red.zip" = { rule = { node = "release", output = "update.zip" } }
+"sbom-node-red.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-node-red.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }
