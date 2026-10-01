@@ -1,0 +1,19 @@
+[Unit]
+Description=Resizing or repartition primary device
+# Settled system required: DEVICE detection (lsblk over the / mount) and the
+# online resize assume the mount table is complete. DefaultDependencies
+# (After=basic.target) are kept; the explicit After pins the intent.
+After=local-fs.target
+ConditionPathIsMountPoint=/
+ConditionVirtualization=No
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/unipi/unipi-resize-partition.sh grow_last_partition
+# Journal evidence (best-effort, leading `-': failure here does not fail
+# the unit): partition state before, filesystem state after.
+ExecStartPre=-/bin/sh -c 'lsblk -bo NAME,SIZE,FSTYPE,MOUNTPOINTS /dev/mmcblk* 2>/dev/null'
+ExecStartPost=-/bin/sh -c 'df -h / /home'
+
+[Install]
+WantedBy=local-fs.target

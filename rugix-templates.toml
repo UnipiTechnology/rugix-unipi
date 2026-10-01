@@ -1,0 +1,17 @@
+# Rugix Bakery project templates shipped by this repository.
+#
+# Used with:
+#   rugix-bakery init \
+#     --template-repo https://github.com/UnipiTechnology/unipi-images-rugix.git \
+#     --template <name>
+#
+# Each entry names a directory (relative to the repository root) whose
+# contents are copied into the new project directory.
+
+[docker-edge]
+description = "Docker (via Podman) on a Unipi Edge controller — an example project layered on top of the Unipi repositories."
+path = "templates/docker-edge"
+
+[edge-ab]
+description = "A/B (dual-slot) bringup layout for a Unipi Edge controller — raw image with two identical rootfs slots; switchboot handles slot selection, update flows are left out."
+path = "templates/edge-ab"

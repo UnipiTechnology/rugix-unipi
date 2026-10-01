@@ -1,0 +1,12 @@
+parent = "baseos-user"
+
+recipes = [
+    "apt-repo",
+    "platform-unipi",
+    "pkg-altboot",
+    "img-cleanup",
+    "img-baseos-postinst",
+]
+
+[parameters.apt-repo]
+product = "g1"

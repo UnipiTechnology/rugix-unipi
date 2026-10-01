@@ -1,0 +1,20 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+# The repositories are fetched from Git by default, matching what a bootstrapped
+# project does. For local development against this checkout, comment the Git
+# entries out and use the relative `path` variants below instead.
+unipi = { git = "https://github.com/UnipiTechnology/unipi-images-rugix.git", branch = "main", dir = "unipi" }
+unipi-extra = { git = "https://github.com/UnipiTechnology/unipi-images-rugix.git", branch = "main", dir = "unipi-extra" }
+baseos = { git = "https://github.com/UnipiTechnology/unipi-images-rugix.git", branch = "main", dir = "baseos" }
+# unipi = { path = "../unipi" }
+# unipi-extra = { path = "../unipi-extra" }
+# baseos = { path = "../baseos/" }
+
+# Bake with `./run-bakery bake image baseos-docker-edge`; the deliverable is
+# build/baseos-docker-edge/system.img. Update bundles are declared per system
+# with a bundle rule — see unipi/rules/*/README.md and baseos/rugix-bakery.toml
+# for the production examples.
+[systems.baseos-docker-edge]
+layer = "docker-edge"
+architecture = "arm64"
+target = "bsp"

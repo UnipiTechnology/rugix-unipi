@@ -1,0 +1,41 @@
+# Unipi BaseOS disk layout for Edge (single-boot, no A/B).
+#
+# The single source of geometry is this plain `ImageLayout` document. It is a
+# project file, bound per system into the `layout` input of
+# `unipi/release-baseos` (`inputs.layout` in `rugix-bakery.toml`) and consumed by:
+#   * `core/image-layout` and `core/image-populate-partitions`,
+#   * `unipi/bundle-swu` (geometry cross-check of the assembled disk).
+#
+# Packaging facts (target device, hardware compatibility) are NOT here —
+# they are rule parameters of the `bundle` rule-parameter chain in
+# release-baseos (`parameters.mmcdev`, `parameters.hardware-compatibility`).
+#
+# Partition type strings are MBR hex values (no `0x` prefix), as parsed by
+# rugix-common::disk::PartitionType: `0c` = FAT32 LBA, `83` = Linux.
+
+type = "mbr"
+
+# Partition 1: FAT boot partition.
+# Sourced from the rootfs `/boot/firmware` (populated by `raspi-firmware` and
+# the Unipi recipes). The `img-baseos-postinst` recipe also generates
+# `boot.scr` at build time.
+[[partitions]]
+name = "boot"
+size = "128MiB"
+filesystem = { type = "fat32" }
+type = "0c"
+root = "system/boot/firmware"
+
+# Partition 2: root filesystem (ext4).
+# Marked bootable so U-Boot's `bootflow scan -b` scans this partition and
+# finds `/boot/boot.scr` at its root — matching the standalone
+# unipi-image-builder layout (which sets the boot flag on the root
+# partition). Without this flag, U-Boot only auto-scans partition 1 (FAT)
+# and never finds the boot script.
+# No fixed size — partition capacity comes from the assembled disk.
+[[partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+type = "83"
+root = "system"
+bootable = true

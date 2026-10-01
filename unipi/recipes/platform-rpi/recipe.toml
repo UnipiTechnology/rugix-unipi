@@ -1,0 +1,4 @@
+description = "Install specific dependencies for RPI based Unipi products"
+
+[parameters]
+getty_on_fb = { default = "yes" }

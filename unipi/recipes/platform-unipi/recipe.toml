@@ -1,0 +1,7 @@
+description = "Support for unipi hardware"
+
+[parameters]
+unipi_kernel_modules = { default = "no" }
+tpm2_support = { default = "no" }
+os_configurator = { default = "yes" }
+u_boot = { default = "yes", description = "Install unipi-u-boot (U-Boot for Unipi boot chains); RPi-direct-boot products (neuron) set this to no." }

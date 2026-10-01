@@ -1,0 +1,27 @@
+# Unipi BaseOS disk layout for Neuron (single-boot, no A/B).
+#
+# The single source of geometry is this plain `ImageLayout` document. It is a
+# project file, bound per system into the `layout` input of
+# `unipi/release-baseos` (`inputs.layout` in `rugix-bakery.toml`) and consumed
+# by core/image-layout, core/image-populate-partitions and unipi/bundle-swu.
+# Packaging facts (target device, hardware compatibility) are rule parameters
+# of the `bundle` rule-parameter chain in unipi/release-baseos, not in files.
+#
+# Partition type strings are MBR hex values (no `0x` prefix), as parsed by
+# rugix-common::disk::PartitionType: `0c` = FAT32 LBA, `83` = Linux.
+
+type = "mbr"
+
+[[partitions]]
+name = "boot"
+size = "128MiB"
+filesystem = { type = "fat32" }
+type = "0c"
+root = "system/boot/firmware"
+
+[[partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+type = "83"
+root = "system"
+bootable = true

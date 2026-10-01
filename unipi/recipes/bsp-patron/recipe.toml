@@ -1,3 +1,0 @@
-description = "Unipi BSP disk layout for Patron: GPT, raw U-Boot blob + ext4 root"
-priority = -1000
-dependencies = ["pkg-essential", "pkg-firmware"]

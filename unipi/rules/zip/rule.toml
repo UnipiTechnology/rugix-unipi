@@ -1,0 +1,13 @@
+description = "Deflate-zip a directory tree (entry names = tree entries)"
+
+[inputs.tree]
+kind = "directory"
+description = "Tree of files to archive; entry names equal the tree paths."
+
+[execution]
+type = "run"
+command = ["/bin/sh", "/run/rugix/bakery/work/rule/run.sh"]
+
+[execution.outputs.archive]
+kind = "file"
+path = "archive.zip"

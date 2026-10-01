@@ -1,0 +1,85 @@
+# Rugix project defining the Unipi BaseOS images.
+#
+# This repository is itself the Rugix project (its rules, layers, and recipes
+# resolve unprefixed from the project root). Run the bakery from this
+# directory, e.g.:
+#
+#     rugix-bakery bake system edge --release-version <version>
+
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+
+# Unipi Edge
+[systems.edge]
+layer = "baseos-edge"
+architecture = "arm64"
+
+[systems.edge.rules.release]
+uses = "release-baseos"
+inputs.layout = { path = "layouts/edge.toml" }
+parameters.image-name = "baseos-edge"
+parameters.hardware-compatibility = "1.0"
+parameters.mmcdev = "/dev/mmcblk0"
+
+[systems.edge.outputs]
+"system-edge.img" = { rule = { node = "release", output = "image" } }
+"update-edge.zip" = { rule = { node = "release", output = "update.zip" } }
+"sbom-edge.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-edge.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }
+
+# Unipi G1 gateway
+[systems.gate]
+layer = "baseos-gate"
+architecture = "arm64"
+
+[systems.gate.rules.release]
+uses = "release-baseos"
+inputs.layout = { path = "layouts/gate.toml" }
+parameters.image-name = "baseos-gate"
+parameters.hardware-compatibility = "1.0,2.0"
+parameters.mmcdev = "/dev/mmcblk1"
+
+[systems.gate.outputs]
+"system-gate.img" = { rule = { node = "release", output = "image" } }
+"update-gate.zip" = { rule = { node = "release", output = "update.zip" } }
+"sbom-gate.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-gate.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }
+
+# Unipi Patron
+[systems.patron]
+layer = "baseos-patron"
+architecture = "arm64"
+
+[systems.patron.rules.release]
+uses = "release-baseos"
+inputs.layout = { path = "layouts/patron.toml" }
+parameters.image-name = "baseos-patron"
+parameters.hardware-compatibility = "1.0,2.0"
+parameters.mmcdev = "/dev/mmcblk2"
+
+[systems.patron.outputs]
+"system-patron.img" = { rule = { node = "release", output = "image" } }
+"update-patron.zip" = { rule = { node = "release", output = "update.zip" } }
+"sbom-patron.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-patron.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }
+
+# Unipi Neuron (RPi-based, SD card, no altboot)
+[systems.neuron]
+layer = "baseos-neuron"
+architecture = "arm64"
+
+[systems.neuron.rules.release]
+uses = "release-baseos"
+inputs.layout = { path = "layouts/neuron.toml" }
+parameters.image-name = "baseos-neuron"
+parameters.mmcdev = "/dev/mmcblk0"
+
+[systems.neuron.outputs]
+"sbom-neuron.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-neuron.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }
+# Neuron ships no update zip (no altboot, raw-image product historically) —
+# its release vehicle is release.zip, which carries the system image and the
+# SBOM zip; no separate raw image is published.
+"release-neuron.zip" = { rule = { node = "release", output = "release.zip" } }
+# The update zips of the other three systems additionally embed their SBOMs
+# under sbom/.

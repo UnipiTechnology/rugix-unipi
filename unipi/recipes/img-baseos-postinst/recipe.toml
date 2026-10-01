@@ -1,0 +1,12 @@
+description = "Finalize the baseos image: regenerate boot.scr (multi-owner /etc/bootcmd.d), optionally seed config.txt"
+# Intentionally the last recipe of a baseos layer: /etc/bootcmd.d is written
+# by several packages (unipi-u-boot, unipi-os-configurator-data, ...) which
+# different recipes (and their apt dependency chains) may install — so
+# regenerating boot.scr must happen after all of them, not inside any single
+# package-installing recipe. The guards keep this a no-op where the machinery
+# is absent.
+priority = -1000
+dependencies = ["platform-unipi"]
+
+[parameters]
+config_txt = { default = "no", description = "Seed /boot/firmware/config.txt from unipi-u-boot's default while absent (RPi-style firmware directory)." }

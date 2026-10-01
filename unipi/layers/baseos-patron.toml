@@ -1,0 +1,23 @@
+parent = "baseos-user"
+
+recipes = [
+    "apt-repo",
+    "platform-unipi",
+    "platform-imx",
+    "pkg-altboot",
+    "cfg-radio",
+    "img-cleanup",
+    "img-baseos-postinst",
+]
+
+[parameters.apt-repo]
+product = "patron"
+non_free = "yes"
+
+[parameters.platform-unipi]
+unipi_kernel_modules = "yes"
+
+[parameters.cfg-radio]
+wifi = "yes"
+lte = "yes"
+bluetooth = "yes"

@@ -1,0 +1,109 @@
+description = "Assemble BaseOS release files"
+
+[inputs.rootfs]
+kind = "directory"
+
+[inputs.layer]
+kind = "directory"
+
+[inputs.layout]
+kind = "file"
+description = "Plain Rugix ImageLayout TOML — the single source of disk geometry, bound per system to a project file."
+
+[inputs.context]
+kind = "file"
+
+[parameters.image-name]
+description = "Unipi product image name (e.g. baseos_edge). Stamped into /etc/unipi_image_* together with the release version from the build context."
+
+[parameters.platform]
+default = ""
+description = "SWU platform name; empty derives it from the system name (bound into the bundle rule parameter)."
+
+[parameters.hardware-compatibility]
+default = "1.0"
+description = "sw-description hardware-compatibility entries, comma-separated (bound into the bundle rule parameter)."
+
+[parameters.mmcdev]
+description = "Target device for the full install, e.g. /dev/mmcblk0. The sole source for the sw-description devices — bound into the bundle rule parameter."
+
+[execution]
+type = "graph"
+
+[execution.rules.layout]
+uses = "core/image-layout"
+inputs.layout = { input = "layout" }
+inputs.roots = { tree = { "system" = { input = "rootfs" } } }
+inputs.layer = { input = "layer" }
+
+[execution.rules.img-info]
+uses = "img-info"
+inputs.tree = { input = "rootfs" }
+inputs.context = { input = "context" }
+parameters.image-name = { parameter = "image-name" }
+
+[execution.rules.rootfs-archive]
+uses = "core/archive-tree"
+inputs.tree = { rule = { node = "img-info", output = "tree" } }
+
+[execution.rules.populate]
+uses = "core/image-populate-partitions"
+inputs.layout = { input = "layout" }
+inputs.image = { rule = { node = "layout", output = "image" } }
+inputs.roots = { tree = { "system" = { rule = { node = "img-info", output = "tree" } } } }
+
+[execution.rules.assemble]
+uses = "core/assemble-disk"
+inputs.image = { rule = { node = "layout", output = "image" } }
+inputs.partitions = { rule = { node = "populate", output = "partitions" } }
+
+[execution.rules.sbom]
+uses = "sbom-enriched-cdx"
+inputs.rootfs = { rule = { node = "img-info", output = "tree" } }
+
+[rule-parameters.bundle]
+description = "Assemble the SWUpdate flat update zip (altboot payload + archive.swu) from the release artifacts."
+default = { uses = "bundle-swu" }
+inputs.image = { kind = "file", description = "Assembled disk image." }
+inputs.filesystems = { kind = "directory", description = "Baked partition artifacts (partition-<n>.img/.tar)."}
+inputs.layer = { kind = "directory", description = "Layer tree with raw blobs." }
+inputs.layout = { kind = "file", description = "Plain Rugix ImageLayout TOML — the same file image-layout and populate consume." }
+inputs.context = { kind = "file", description = "Build context (system, release version)." }
+inputs."sbom.cdx.json" = { kind = "file", description = "CycloneDX SBOM embedded under sbom/ in the update zip." }
+inputs."sbom.vex.json" = { kind = "file", description = "Kernel VEX embedded under sbom/ in the update zip." }
+parameters.image-name = { description = "Unipi product image name (e.g. baseos-edge) — prefixes the sbom member names." }
+parameters.platform = { description = "Platform override; empty derives from the system name." }
+parameters.hardware-compatibility = { description = "sw-description hardware-compatibility entries, comma-separated; empty renders '1.0'." }
+parameters.mmcdev = { description = "Target device for the full install (e.g. /dev/mmcblk0); required — the sole source." }
+outputs."update.zip" = { kind = "file", description = "Flat SWUpdate update zip." }
+
+[execution.rules.bundle]
+uses = { rule-parameter = "bundle" }
+inputs.image = { rule = { node = "assemble", output = "image" } }
+inputs.layer = { input = "layer" }
+inputs.layout = { input = "layout" }
+inputs.context = { input = "context" }
+inputs."sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
+inputs."sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+parameters.image-name = { parameter = "image-name" }
+parameters.hardware-compatibility = { parameter = "hardware-compatibility" }
+parameters.mmcdev = { parameter = "mmcdev" }
+parameters.platform = { parameter = "platform" }
+
+[execution.rules.bundle.inputs.filesystems.tree]
+"partition-1.img" = { select = { source = { rule = { node = "populate", output = "partitions" } }, path = "1", kind = "file" } }
+"partition-2.img" = { select = { source = { rule = { node = "populate", output = "partitions" } }, path = "2", kind = "file" } }
+"partition-2.tar" = { rule = { node = "rootfs-archive", output = "archive" } }
+
+[execution.rules.image-archive]
+uses = "image-archive"
+inputs."system.img" = { rule = { node = "assemble", output = "image" } }
+inputs."sbom.zip" = { rule = { node = "sbom", output = "sbom.zip" } }
+
+[execution.outputs]
+image = { rule = { node = "assemble", output = "image" } }
+"update.zip" = { rule = { node = "bundle", output = "update.zip" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.zip" = { rule = { node = "sbom", output = "sbom.zip" } }
+"release.zip" = { rule = { node = "image-archive", output = "archive" } }

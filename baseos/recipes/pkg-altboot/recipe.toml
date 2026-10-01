@@ -1,2 +1,0 @@
-description = "Install Unipi altboot (service mode initramfs)"
-dependencies = ["unipi/apt-repo"]
