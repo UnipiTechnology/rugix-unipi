@@ -7,7 +7,6 @@ recipes = [
     "pkg-firmware",
     "pkg-altboot",
     "cfg-radio",
-    "img-cleanup",
     "img-baseos-postinst",
 ]
 

@@ -5,6 +5,7 @@ rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9
 [systems.edge]
 layer = "baseos-edge"
 architecture = "arm64"
+mixins = ["img-cleanup"]
 
 [systems.edge.rules.release]
 uses = "release-baseos"
@@ -23,6 +24,7 @@ parameters.mmcdev = "/dev/mmcblk0"
 [systems.gate]
 layer = "baseos-gate"
 architecture = "arm64"
+mixins = ["img-cleanup"]
 
 [systems.gate.rules.release]
 uses = "release-baseos"
@@ -41,6 +43,7 @@ parameters.mmcdev = "/dev/mmcblk1"
 [systems.patron]
 layer = "baseos-patron"
 architecture = "arm64"
+mixins = ["img-cleanup"]
 
 [systems.patron.rules.release]
 uses = "release-baseos"
@@ -59,6 +62,7 @@ parameters.mmcdev = "/dev/mmcblk2"
 [systems.neuron]
 layer = "baseos-neuron"
 architecture = "arm64"
+mixins = ["img-cleanup"]
 
 [systems.neuron.rules.release]
 uses = "release-baseos"

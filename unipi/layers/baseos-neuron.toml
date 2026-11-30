@@ -6,7 +6,6 @@ recipes = [
     "platform-unipi",
     "pkg-firmware",
     "img-password-generator-web",
-    "img-cleanup",
 ]
 
 [parameters.apt-repo]

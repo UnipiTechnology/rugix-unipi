@@ -1,0 +1,5 @@
+description = "Remove APT caches, documentation, locales, and build-time leftovers after customization."
+
+recipes = [
+    "img-cleanup",
+]

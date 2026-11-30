@@ -6,7 +6,6 @@ recipes = [
     "platform-imx",
     "pkg-altboot",
     "cfg-radio",
-    "img-cleanup",
     "img-baseos-postinst",
 ]
 
