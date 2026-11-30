@@ -1,3 +1,7 @@
+[bootstrap-edge]
+description = "Edge (arm64) with a custom recipe — layers on the Unipi BaseOS edge layer and publishes the full release artifact set via the release-baseos rule."
+path = "templates/bootstrap-edge"
+
 [docker-edge]
 description = "Docker (via Podman) on a Unipi Edge controller — project-local recipe layered on the Unipi BaseOS edge layer."
 path = "templates/docker-edge"
