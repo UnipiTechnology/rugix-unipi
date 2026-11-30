@@ -9,9 +9,9 @@ description = "Assembled disk image — partition geometry via sfdisk."
 kind = "directory"
 description = "Populated partition images (partition-<n>.img), from core/image-populate-partitions."
 
-[inputs."rootfs.tar"]
-kind = "file"
-description = "PAX tar of the root filesystem tree (what the rootfs partition is populated with)."
+[inputs.rootfs]
+kind = "directory"
+description = "Root filesystem tree — provides /boot/altboot for the update zip."
 
 [inputs.layer]
 kind = "directory"
@@ -52,7 +52,7 @@ description = "Target device, e.g. /dev/mmcblk0"
 [execution]
 type = "run"
 env = "swu"
-command = ["/bin/bash", "/run/rugix/bakery/work/rule/make-swu.sh"]
+command = ["/usr/bin/python3", "/run/rugix/bakery/work/rule/make-swu.py"]
 
 [execution.outputs."update.zip"]
 kind = "file"

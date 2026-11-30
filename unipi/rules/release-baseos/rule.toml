@@ -42,10 +42,6 @@ inputs.tree = { input = "rootfs" }
 inputs.context = { input = "context" }
 parameters.image-name = { parameter = "image-name" }
 
-[execution.rules.rootfs-archive]
-uses = "core/archive-tree"
-inputs.tree = { rule = { node = "img-info", output = "tree" } }
-
 [execution.rules.populate]
 uses = "core/image-populate-partitions"
 inputs.layout = { input = "layout" }
@@ -66,7 +62,7 @@ description = "Assemble the SWUpdate flat update zip (altboot payload + archive.
 default = { uses = "bundle-swu" }
 inputs.image = { kind = "file", description = "Assembled disk image." }
 inputs.partitions = { kind = "directory", description = "Populated partition images (partition-<n>.img)." }
-inputs."rootfs.tar" = { kind = "file", description = "PAX tar of the root filesystem tree." }
+inputs.rootfs = { kind = "directory", description = "Root filesystem tree — provides /boot/altboot." }
 inputs.layer = { kind = "directory", description = "Layer tree with raw blobs." }
 inputs.layout = { kind = "file", description = "Plain Rugix ImageLayout TOML — the same file image-layout and populate consume." }
 inputs.context = { kind = "file", description = "Build context (system, release version)." }
@@ -82,7 +78,7 @@ outputs."update.zip" = { kind = "file", description = "Flat SWUpdate update zip.
 uses = { rule-parameter = "bundle" }
 inputs.image = { rule = { node = "assemble", output = "image" } }
 inputs.partitions = { rule = { node = "populate", output = "partitions" } }
-inputs."rootfs.tar" = { rule = { node = "rootfs-archive", output = "archive" } }
+inputs.rootfs = { rule = { node = "img-info", output = "tree" } }
 inputs.layer = { input = "layer" }
 inputs.layout = { input = "layout" }
 inputs.context = { input = "context" }
@@ -94,9 +90,11 @@ parameters.mmcdev = { parameter = "mmcdev" }
 parameters.platform = { parameter = "platform" }
 
 [execution.rules.image-archive]
-uses = "image-archive"
-inputs."system.img" = { rule = { node = "assemble", output = "image" } }
-inputs."sbom.zip" = { rule = { node = "sbom", output = "sbom.zip" } }
+uses = "zip"
+
+[execution.rules.image-archive.inputs.tree.tree]
+"system.img" = { rule = { node = "assemble", output = "image" } }
+"sbom.zip" = { rule = { node = "sbom", output = "sbom.zip" } }
 
 [execution.outputs]
 image = { rule = { node = "assemble", output = "image" } }
