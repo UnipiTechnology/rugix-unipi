@@ -14,5 +14,5 @@ parameters.mmcdev = "/dev/mmcblk0"
 
 [systems.edge.outputs]
 "system-edge.img" = { rule = { node = "release", output = "image" } }
-"sbom-edge-ab.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
-"sbom-edge-ab.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }
+"sbom-edge.cdx.json" = { rule = { node = "release", output = "sbom.cdx.json" } }
+"sbom-edge.vex.json" = { rule = { node = "release", output = "sbom.vex.json" } }

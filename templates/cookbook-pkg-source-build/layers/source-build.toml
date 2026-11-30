@@ -1,0 +1,11 @@
+parent = "unipi/baseos-edge"
+
+recipes = [
+    "install-tools",
+]
+
+[rules.build-tools]
+uses = "build-tools"
+
+[inputs.install-tools]
+packages = { rule = { node = "build-tools", output = "packages" } }

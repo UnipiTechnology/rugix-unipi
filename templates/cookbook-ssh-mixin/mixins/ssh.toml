@@ -1,0 +1,19 @@
+# Per-system mixin: enable SSH access for the dev/bringup system by
+# pulling in the Unipi default-user recipe. The mixin is applied on top of the
+# layer AFTER the layer resolves; it does not appear in the layer itself.
+recipes = [
+    "unipi/cfg-default-user",
+]
+
+[parameters."unipi/cfg-default-user"]
+username = "unipi"
+# Public demonstration password only. It is non-expiring development access,
+# not production configuration. Supply a real password through an untracked
+# --param-file rather than committing it.
+password = "unipi"
+# Explicit passwords and factory provisioning are mutually exclusive. Factory
+# provisioning sets a password that must be changed at first login instead.
+factory_default_password = "no"
+# Placeholder: replace with your deployment public key before deployment, or
+# supply newline-separated keys through --param-file.
+authorized_keys = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI_REPLACE_WITH_YOUR_DEPLOYMENT_PUBLIC_KEY unipi-my-edge-placeholder"

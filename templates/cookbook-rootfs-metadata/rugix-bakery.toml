@@ -1,0 +1,41 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+[systems.my-edge]
+layer = "unipi/baseos-edge"
+architecture = "arm64"
+
+[systems.my-edge.rules.rootfs-metadata]
+uses = "rootfs-metadata"
+inputs.tree = { input = "rootfs" }
+inputs.context = { input = "context" }
+
+[systems.my-edge.rules.layout]
+uses = "core/image-layout"
+inputs.layout = { path = "layouts/edge.toml" }
+inputs.roots = { tree = { "system" = { rule = { node = "rootfs-metadata", output = "tree" } } } }
+inputs.layer = { input = "layer" }
+
+[systems.my-edge.rules.populate]
+uses = "core/image-populate-partitions"
+inputs.layout = { path = "layouts/edge.toml" }
+inputs.image = { rule = { node = "layout", output = "image" } }
+inputs.roots = { tree = { "system" = { rule = { node = "rootfs-metadata", output = "tree" } } } }
+
+[systems.my-edge.rules.assemble]
+uses = "core/assemble-disk"
+inputs.image = { rule = { node = "layout", output = "image" } }
+inputs.partitions = { rule = { node = "populate", output = "partitions" } }
+
+[systems.my-edge.rules.sbom]
+uses = "core/sbom"
+inputs.tree = { rule = { node = "rootfs-metadata", output = "tree" } }
+inputs.context = { input = "context" }
+
+[systems.my-edge.outputs]
+"system.img" = { rule = { node = "assemble", output = "image" } }
+"example-release.json" = { select = { source = { rule = { node = "rootfs-metadata", output = "tree" } }, path = "etc/example-release.json", kind = "file" } }
+"system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
+"sbom.spdx.json" = { rule = { node = "sbom", output = "spdx" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "cyclonedx" } }

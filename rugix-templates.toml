@@ -2,14 +2,30 @@
 description = "Edge (arm64) with a custom recipe — layers on the Unipi BaseOS edge layer and publishes the full release artifact set via the release-baseos rule."
 path = "templates/bootstrap-edge"
 
-[docker-edge]
+[example-docker]
 description = "Docker (via Podman) on a Unipi Edge controller — project-local recipe layered on the Unipi BaseOS edge layer."
-path = "templates/docker-edge"
+path = "templates/example-docker"
 
-[node-red]
-description = "Node-RED on a Unipi Edge controller — project-local recipe on the Unipi BaseOS edge layer, installs Node-RED from npm."
-path = "templates/node-red"
+[example-node-red]
+description = "Node-RED on a Unipi Edge controller — project-local recipe on the Unipi edge layer, installs Node-RED from npm."
+path = "templates/example-node-red"
 
-[edge-ab]
-description = "A/B (dual-slot) bringup layout for a Unipi Edge controller — raw image with two identical rootfs slots; switchboot handles slot selection, update flows are left out."
-path = "templates/edge-ab"
+[cookbook-custom-outputs]
+description = "Default Edge image plus custom publications: system.img.zip through unipi/zip and system.raw directly from target.image."
+path = "templates/cookbook-custom-outputs"
+
+[cookbook-ssh-mixin]
+description = "Edge development image demonstrating a per-system SSH authorized-key mixin."
+path = "templates/cookbook-ssh-mixin"
+
+[cookbook-pkg-source-build]
+description = "Add source-built software using a checksum-verified download and Debian packaging; unipi-tools is the worked example."
+path = "templates/cookbook-pkg-source-build"
+
+[cookbook-rootfs-metadata]
+description = "Transform an already-built rootfs with bake-time metadata and feed it into a custom image graph."
+path = "templates/cookbook-rootfs-metadata"
+
+[cookbook-minimal-image]
+description = "Tailored Edge root layer with an explicit, minimal BaseOS-derived recipe selection."
+path = "templates/cookbook-minimal-image"

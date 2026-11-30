@@ -1,0 +1,19 @@
+description = "Write bake-time release metadata into an already-built rootfs."
+category = "System Information"
+
+[inputs.tree]
+kind = "directory"
+description = "Layer-built root filesystem tree to extend."
+
+[inputs.context]
+kind = "file"
+description = "Bake build context carrying the resolved release identity."
+
+[execution]
+type = "run"
+command = ["/bin/sh", "/run/rugix/bakery/work/rule/stamp.sh"]
+
+[execution.outputs.tree]
+kind = "directory"
+path = "tree"
+description = "Rootfs extended with /etc/example-release.json."

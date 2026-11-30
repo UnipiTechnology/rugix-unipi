@@ -1,86 +1,126 @@
 # Unipi Rugix Recipes
 
-Recipes, layers and rules for building system images for Unipi controllers with [Rugix Bakery](https://rugix.org/docs/bakery).
+Build custom system images for Unipi controllers with
+[Rugix Bakery](https://rugix.org/docs/bakery).
 
-This repository serves two purposes:
+The repository contains reusable BaseOS layers and recipes, ready-made image
+projects, and the definitions for building the official Unipi BaseOS releases.
 
-- **A reusable Rugix repository** — board support and BaseOS recipes used by
-  custom image projects. Reference it from your project's `rugix-bakery.toml`
-  with `[repositories] unipi = { git = "...", branch = "main", dir = "unipi" }`.
-- **An upstream project** — the `unipi/` directory itself builds the Unipi
-  BaseOS system images and release artifacts.
+## Build your first custom image
 
-The goal is to help customers build their own images with their own software.
-For that, see the [cookbook](docs/cookbook/README.md).
+Start with the `bootstrap-edge` template. It adds an example recipe to Unipi
+Edge BaseOS and publishes a raw image, a CycloneDX SBOM, and a VEX file.
 
-## Quick start
+You need Docker or Podman and network access. If your machine is not arm64,
+cross-architecture execution must be available.
 
-Create a project from a template. Templates live in `templates/` and are
-installed by copying them (Rugix Bakery has no external `--template-repo`
-flag — see the init note below):
+> For general Bakery concepts, see the [official Rugix Bakery documentation](https://rugix.org/docs/bakery).
+> The guides below focus on composing images with the help of Unipi's repositories.
 
 ```sh
-# 1. Create a project directory
 mkdir my-project && cd my-project
-# 2. Fetch run-bakery (latest released version):
+
 curl -sfSL https://github.com/rugix/rugix-bakery/releases/latest/download/run-bakery > run-bakery
 chmod +x run-bakery
 
-# 2. Seed a project from a template:
-# Use downstream unipi bakery - temporary until latest changes are merged.
+# Required for current template initialization and Unipi's core image rules.
 export RUGIX_BAKERY_IMAGE=ghcr.io/unipitechnology/rugix-bakery:branch-unipi-downstream
-./run-bakery init --template-repo https://github.com/UnipiTechnology/rugix-unipi.git bootstrap-edge
 
-# 3. Build the project
+./run-bakery init --template-repo https://github.com/UnipiTechnology/rugix-unipi.git bootstrap-edge
 ./run-bakery bake system edge --release-version 0.0.0-dev
 ```
 
-Expected output: `build/edge/` with
-`edge.img`, `update-edge.zip`, `sbom-edge.cdx.json` and `sbom-edge.vex.json`.
+The resulting files are in `build/edge/`:
 
-The cookbook walks through every step in depth and documents common use-cases and problems.
-[docs/cookbook/README.md](docs/cookbook/README.md).
+- `system-edge.img`
+- `sbom-edge.cdx.json`
+- `sbom-edge.vex.json`
+
+Omit the template name during `init` to list all available templates.
+
+### Make your first change
+
+Open `recipes/example/steps/00-packages` and replace `vim` with `htop`, then
+re-run the same bake command. The second project file,
+`recipes/example/steps/01-install.sh`, writes a small file at
+`/etc/image_name`.
+
+This illustrates the important roles:
+
+- A **recipe** adds packages, files, or configuration to a root filesystem.
+- A **layer** composes recipe work on top of another layer. Your project layer
+  only needs to describe the new software; BaseOS supplies the base system.
+- A **system** combines a layer, architecture, and image-building instructions.
+- A **release rule** assembles and publishes the final artifacts. It is not a
+  recipe step, and an artifact is published only when selected in the system's
+  outputs.
+
+Add an update bundle to this example by adding one entry to its existing
+`[systems.edge.outputs]` table:
+
+```toml
+"update-edge.zip" = { rule = { node = "release", output = "update.zip" } }
+```
+
+Run `bake system` again to produce `build/edge/update-edge.zip`.
+
+For the next operations, see the [cookbook](docs/cookbook/README.md):
+development SSH keys, additional build outputs, and the advanced source-build
+and image-graph examples.
+
+### Development and final images
+
+BaseOS layers do not run `img-cleanup` implicitly. This preserves package
+metadata while you customize them. To obtain a compact final image, opt into
+the finalization mixin after your other customizations:
+
+```sh
+./run-bakery bake system edge \
+  --release-version 0.0.0-dev \
+  --enable-mixin unipi/img-cleanup
+```
+
+The official BaseOS system definitions enable this mixin themselves. The
+customization templates leave the choice to you.
 
 ## Product lines
 
-| System | Layout | Base layer | Release artifacts |
+| Product | Base layer | Disk layout | Official release artifacts |
 |---|---|---|---|
-| Edge | MBR (single-boot) | `unipi/baseos-edge` | `system-edge.img` + `update-edge.zip` + SBOM |
-| G1 (gate) | GPT + raw-blobs | `unipi/baseos-gate` | `system-gate.img` + `update-gate.zip` + SBOM |
-| Patron | GPT + raw-blobs | `unipi/baseos-patron` | `system-patron.img` + `update-patron.zip` + SBOM |
-| Neuron | MBR (single-boot) | `unipi/baseos-neuron` | `release-neuron.zip` + SBOM (no altboot — raw image product) |
+| Edge | `unipi/baseos-edge` | MBR, single boot | image, update ZIP, SBOM/VEX |
+| G1 (Gate) | `unipi/baseos-gate` | GPT with raw boot blobs | image, update ZIP, SBOM/VEX |
+| Patron | `unipi/baseos-patron` | GPT with raw boot blobs | image, update ZIP, SBOM/VEX |
+| Neuron | `unipi/baseos-neuron` | MBR, single boot | release ZIP with image and SBOMs, SBOM/VEX |
 
-See `unipi/rugix-bakery.toml` for the authoritative system declarations and
-the `[systems.*]` release-rule wiring.
+## Repository map
 
-## Repository layout
+- `unipi/` — reusable recipes, layers, mixins, and image rules; also the
+  official BaseOS build project.
+- `templates/` — projects discoverable with `run-bakery init --template-repo`.
+- `rugix-templates.toml` — the template registry.
+- `docs/cookbook/` — beginner operations followed by advanced examples.
 
-- `unipi/` — Unipi repository and upstream project:
-  - `unipi/layers/` — `baseos-{system,user,edge,gate,neuron,patron}` layers
-  - `unipi/layouts/` — disk geometry (`ImageLayout`) docs per system
-  - `unipi/recipes/` — board support and BaseOS recipes (apt-repo, platform-*,
-    cfg-*, img-*, svc-*)
-  - `unipi/rules/` — packaging rules: `release-baseos`, `bundle-swu`,
-    `image-raw`, `img-info`, `sbom-enriched-cdx`, `zip`, `image-archive`
-    (each with its own README)
-  - `unipi/envs/` — tooling environments for the packaging rules
-- `templates/` — project templates (`docker-edge`, `node-red`, ...)
-- `rugix-templates.toml` — template registry consumed by
-  `run-bakery init` with an external (share-dir) template
-- `docs/cookbook/` — ordered, copy-pasteable recipes for common operations
+## Building the official BaseOS images
 
-## Building Unipi BaseOS itself
-
-From the `unipi/` directory:
+Unlike a template project, the official project uses the local `unipi/`
+repository directly. Download the launcher there and select the downstream
+Bakery image before baking:
 
 ```sh
+curl -sfSL https://github.com/rugix/rugix-bakery/releases/latest/download/run-bakery > unipi/run-bakery
+chmod +x unipi/run-bakery
+cd unipi
+export RUGIX_BAKERY_IMAGE=ghcr.io/unipitechnology/rugix-bakery:branch-unipi-downstream
 ./run-bakery bake system edge --release-version <version>
 ```
 
-`bake system` produces `build/edge/` with the raw image, the SWUpdate
-`update.zip`, and the SBOM (cdx + vex). The same pattern applies to `gate`,
-`patron`, and `neuron` (note: Neuron ships a `release.zip`, not a raw image).
-Rule details live in the per-rule READMEs under `unipi/rules/`.
+This produces `build/edge/system-edge.img`, `update-edge.zip`,
+`sbom-edge.cdx.json`, and `sbom-edge.vex.json`. Replace `edge` with `gate`,
+`patron`, or `neuron` for the other systems. Neuron publishes
+`release-neuron.zip` instead of a separate raw image and update ZIP.
+
+Rule-specific implementation details live alongside the rules under
+`unipi/rules/`.
 
 ## Maintainers
 
@@ -90,5 +130,3 @@ Rule details live in the per-rule READMEs under `unipi/rules/`.
 ## License
 
 Apache License 2.0 Copyright 2026 Unipi Technology s.r.o., see [LICENSE.txt](./LICENSE.txt)
-
-[Rugix Bakery]: https://rugix.org/docs/bakery

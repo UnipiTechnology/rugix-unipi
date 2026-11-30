@@ -1,0 +1,50 @@
+root = true
+
+recipes = [
+    "unipi/debian-bootstrap",
+    "base-runtime",
+    "rugix-extra/debian-setup-timesyncd",
+    "unipi/svc-autoreprovision-host-keys",
+    "unipi/svc-autoresize-partition",
+    "unipi/cfg-journald-volatile",
+    "unipi/cfg-systemd-dhcp-dns",
+    "unipi/cfg-systemd-simple-interface-names",
+    "unipi/pkg-tools",
+    "core/set-hostname",
+    "unipi/cfg-default-user",
+    "unipi/apt-repo",
+    "unipi/platform-unipi",
+    "unipi/platform-rpi",
+    "unipi/pkg-firmware",
+    "unipi/pkg-altboot",
+    "unipi/img-version",
+    "unipi/img-cleanup",
+    "unipi/img-baseos-postinst",
+]
+
+[parameters."unipi/debian-bootstrap"]
+suite = "trixie"
+
+[parameters."core/set-hostname"]
+hostname = "unipi"
+
+[parameters."unipi/apt-repo"]
+product = "edge"
+non_free = "yes"
+
+[parameters."unipi/platform-unipi"]
+unipi_kernel_modules = "yes"
+tpm2_support = "yes"
+
+[parameters."unipi/platform-rpi"]
+getty_on_fb = "yes"
+
+[parameters."unipi/pkg-firmware"]
+led_proxy = "yes"
+
+[parameters."unipi/img-baseos-postinst"]
+config_txt = "yes"
+
+[parameters."unipi/img-version"]
+image_name = "minimal-edge"
+image_version = "dev"

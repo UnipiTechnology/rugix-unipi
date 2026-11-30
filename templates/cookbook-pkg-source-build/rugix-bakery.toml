@@ -1,0 +1,25 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+[systems.source-build]
+layer = "source-build"
+architecture = "arm64"
+target = "unknown"
+
+[systems.source-build.image.layout]
+type = "mbr"
+
+[[systems.source-build.image.layout.partitions]]
+name = "boot"
+size = "128MiB"
+filesystem = { type = "fat32" }
+type = "0c"
+root = "system/boot/firmware"
+
+[[systems.source-build.image.layout.partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+type = "83"
+root = "system"
+bootable = true

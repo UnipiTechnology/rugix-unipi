@@ -1,0 +1,32 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+# Development/bringup Unipi Edge image: BaseOS Edge layer + per-system SSH
+# mixin (project-local, e.g. for a dev box). The mixin is not visible in the
+# layer — it can be dropped per system without touching the layer.
+[systems.my-edge]
+layer = "unipi/baseos-edge"
+architecture = "arm64"
+target = "unknown"
+mixins = ["ssh"]
+
+# `target = "unknown"` needs an explicit partition layout. This is the Edge
+# MBR single-boot geometry, copied from unipi/layouts/edge.toml — the same
+# file the release-baseos pipeline consumes. Adjust sizes for your board.
+[systems.my-edge.image.layout]
+type = "mbr"
+
+[[systems.my-edge.image.layout.partitions]]
+name = "boot"
+size = "128MiB"
+filesystem = { type = "fat32" }
+type = "0c"
+root = "system/boot/firmware"
+
+[[systems.my-edge.image.layout.partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+type = "83"
+root = "system"
+bootable = true

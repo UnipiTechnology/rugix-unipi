@@ -1,0 +1,15 @@
+description = "Cross-build a checksum-verified unipi-tools release"
+
+[parameters]
+version = { default = "2.36" }
+archive-sha256 = { default = "6f97eabb96447f5896845dff489b9ce68218465cc3abb044a6715caff826ae5b" }
+
+[execution]
+type = "run"
+env = "unipi-tools"
+command = ["/bin/sh", "/run/rugix/bakery/work/rule/build.sh"]
+
+[execution.outputs.packages]
+kind = "directory"
+path = "packages"
+description = "arm64 Debian packages built from the upstream release"

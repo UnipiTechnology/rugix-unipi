@@ -1,0 +1,30 @@
+[repositories]
+rugix-extra = { git = "https://github.com/rugix/rugix-extra.git", branch = "v0.9" }
+unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "main", dir = "unipi" }
+
+[systems.minimal-edge]
+layer = "minimal-edge"
+architecture = "arm64"
+# `target = "unknown"` bypasses the predefined target pipeline but still feeds
+# the predefined image pipeline (default `target` node): system.img + SBOMs
+# are published automatically. `unknown` needs the inline partition layout
+# below — do NOT add a separate layouts/ file.
+target = "unknown"
+
+# Inline Edge MBR layout (copied from unipi/layouts/edge.toml).
+[systems.minimal-edge.image.layout]
+type = "mbr"
+
+[[systems.minimal-edge.image.layout.partitions]]
+name = "boot"
+size = "128MiB"
+filesystem = { type = "fat32" }
+type = "0c"
+root = "system/boot/firmware"
+
+[[systems.minimal-edge.image.layout.partitions]]
+name = "system"
+filesystem = { type = "ext4" }
+type = "83"
+root = "system"
+bootable = true

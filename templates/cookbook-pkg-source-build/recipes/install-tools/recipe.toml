@@ -1,0 +1,5 @@
+description = "Install locally built Unipi tools"
+
+[inputs.packages]
+kind = "directory"
+description = "unipi-tools Debian packages"
