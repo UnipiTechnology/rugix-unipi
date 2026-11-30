@@ -1,0 +1,77 @@
+name: Templates
+
+on:
+  pull_request:
+    paths:
+      - "templates/**"
+      - "rugix-templates.toml"
+      - "unipi/**"
+      - ".github/workflows/templates.yml"
+      - ".github/generate_template_matrix.py"
+  push:
+    branches:
+      - main
+    paths:
+      - "templates/**"
+      - "rugix-templates.toml"
+      - "unipi/**"
+      - ".github/workflows/templates.yml"
+      - ".github/generate_template_matrix.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: templates-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUGIX_BAKERY_IMAGE: ghcr.io/unipitechnology/rugix-bakery:branch-unipi-downstream
+
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      matrix: ${{ steps.generate.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Generate matrix from registry
+        id: generate
+        run: |
+          matrix=$(python3 .github/generate_template_matrix.py)
+          printf '%s\n' "$matrix"
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
+  bake-template:
+    name: Bake ${{ matrix.template }}
+    needs: matrix
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJson(needs.matrix.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch run-bakery
+        run: |
+          mkdir -p ci-project
+          curl -sfSL https://github.com/rugix/rugix-bakery/releases/latest/download/run-bakery > ci-project/run-bakery
+          chmod +x ci-project/run-bakery
+      - name: Initialize template
+        working-directory: ci-project
+        run: |
+          ./run-bakery init \
+            --template-repo https://github.com/UnipiTechnology/rugix-unipi.git \
+            --template-rev "$GITHUB_SHA" \
+            "${{ matrix.template }}"
+      - name: Bake system
+        working-directory: ci-project
+        run: ./run-bakery bake system "${{ matrix.system }}" --release-version 0.0.0-ci
+      - name: Bake source packages
+        if: matrix.template == 'cookbook-pkg-source-build'
+        working-directory: ci-project
+        run: ./run-bakery bake rule build-tools.toml build/tools
