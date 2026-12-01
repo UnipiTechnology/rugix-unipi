@@ -17,6 +17,6 @@ non_free = "yes"
 unipi_kernel_modules = "yes"
 
 [parameters.cfg-radio]
-wifi = "yes"
+wifi = "no"
 lte = "yes"
-bluetooth = "yes"
+bluetooth = "no"
