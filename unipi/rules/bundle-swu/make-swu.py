@@ -302,6 +302,7 @@ def run_swugenerator(staging: Path, sw_description: Path, swu_file: Path) -> Non
         [
             "swugenerator",
             "--no-compress",
+            "--no-hash",
             "--sw-description", str(sw_description),
             "--artifactory", str(staging),
             "--swu-file", str(swu_file),
