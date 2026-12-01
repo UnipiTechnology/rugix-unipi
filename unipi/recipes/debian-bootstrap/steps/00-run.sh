@@ -48,6 +48,8 @@ OPTS=(
     # added copies that lost that race, so they were removed.
     "--include=ca-certificates"
     "--include=zstd"
+    "--include=login"
+    "--include=polkitd"
     "--variant=apt"
 )
 TARGET_MIRROR=""
