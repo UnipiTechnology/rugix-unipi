@@ -5,44 +5,26 @@ unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "
 [systems.custom-outputs-edge]
 layer = "unipi/baseos-edge"
 architecture = "arm64"
-# `target = "unknown"` enables the predefined image pipeline and reserves the
-# `target` node without a named hardware layout — it does NOT bypass the
-# <review>
-# the default
-# </review>
-# pipeline. It requires the inline layout below — do NOT add a separate
-# layouts/ file.
-target = "unknown"
 
-# Inline Edge MBR layout (copied from unipi/layouts/edge.toml).
-[systems.custom-outputs-edge.image.layout]
-type = "mbr"
+# Shared disk-assembly graph with an explicitly selected product layout.
+[systems.custom-outputs-edge.rules.image]
+uses = "unipi/default-image"
+rules.default-layout.parameters.product = "edge"
 
-[[systems.custom-outputs-edge.image.layout.partitions]]
-name = "boot"
-size = "128MiB"
-filesystem = { type = "fat32" }
-type = "0c"
-root = "system/boot/firmware"
+[systems.custom-outputs-edge.rules.sbom]
+uses = "unipi/sbom-enriched-cdx"
+inputs.rootfs = { input = "rootfs" }
 
-[[systems.custom-outputs-edge.image.layout.partitions]]
-name = "system"
-filesystem = { type = "ext4" }
-type = "83"
-root = "system"
-bootable = true
-
-# Zip the image after the predefined image pipeline. Declare the rule first,
-# then its nested inputs.
 [systems.custom-outputs-edge.rules.image-archive]
 uses = "unipi/zip"
 
-# The `tree` mapping provides both the archive member name and its source artifact.
 [systems.custom-outputs-edge.rules.image-archive.inputs.tree.tree]
-"system.img" = { rule = { node = "target", output = "image" } }
+"system.img" = { rule = { node = "image", output = "image" } }
 
-# Additive to the default outputs: `system.img` and the SBOM artifacts are
-# published by the predefined pipeline; do not redeclare them here.
 [systems.custom-outputs-edge.outputs]
+"system.img" = { rule = { node = "image", output = "image" } }
+"system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
 "system.img.zip" = { rule = { node = "image-archive", output = "archive" } }
-"system.raw" = { rule = { node = "target", output = "image" } }
+"system.raw" = { rule = { node = "image", output = "image" } }

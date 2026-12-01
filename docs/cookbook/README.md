@@ -17,8 +17,8 @@ passing a template path outside the project into Bakery's isolated container.
 1. [Customize a BaseOS image](00-customize-baseos-image.md) — change
    packages and files in `bootstrap-edge`, then select published artifacts.
 2. [Add another build output](01-customizing-build-outputs.md) — ZIP an image
-   or publish the same artifact under another name using the predefined
-   `target` pipeline.
+   or publish the same artifact under another name using the shared
+   `default-image` graph.
 3. [Development variants](02-development-overrides.md) — configure an SSH
    development image with a mixin or an ephemeral parameter file. This guide
    also explains how final cleanup fits after customizations.

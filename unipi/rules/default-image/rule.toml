@@ -1,0 +1,43 @@
+description = "Assemble an image disk: resolve a layout, populate partitions, assemble the disk."
+category = "Image Assembly"
+
+[inputs.rootfs]
+kind = "directory"
+description = "Prepared root filesystem tree."
+
+[inputs.layer]
+kind = "directory"
+description = "Layer tree — supplies raw blobs referenced by the layout."
+
+[rule-parameters.default-layout]
+description = "Provide the ImageLayout TOML used for disk assembly."
+default = { uses = "product-layout" }
+outputs.layout = { kind = "file", description = "Selected image layout." }
+
+[execution]
+type = "graph"
+
+[execution.rules.default-layout]
+uses = { rule-parameter = "default-layout" }
+
+[execution.rules.layout]
+uses = "core/image-layout"
+inputs.layout = { rule = { node = "default-layout", output = "layout" } }
+inputs.roots = { tree = { "system" = { input = "rootfs" } } }
+inputs.layer = { input = "layer" }
+
+[execution.rules.populate]
+uses = "core/image-populate-partitions"
+inputs.layout = { rule = { node = "default-layout", output = "layout" } }
+inputs.image = { rule = { node = "layout", output = "image" } }
+inputs.roots = { tree = { "system" = { input = "rootfs" } } }
+
+[execution.rules.assemble]
+uses = "core/assemble-disk"
+inputs.image = { rule = { node = "layout", output = "image" } }
+inputs.partitions = { rule = { node = "populate", output = "partitions" } }
+
+[execution.outputs]
+layout = { rule = { node = "default-layout", output = "layout" } }
+image = { rule = { node = "assemble", output = "image" } }
+partitions = { rule = { node = "populate", output = "partitions" } }

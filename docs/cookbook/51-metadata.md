@@ -5,8 +5,8 @@ values such as `--release-version` or `--release-id`.
 
 For a static `/etc/` file, use a normal recipe instead. For Rugix's standard
 build identity alone, no custom rule is necessary: Bakery already writes
-`/etc/rugix/system-build-info.json` in the rootfs and publishes it as
-`system-build-info.json`.
+`/etc/rugix/system-build-info.json` in the rootfs, and publishing it is an
+explicit output selection (see the outputs block below).
 
 > Supply additional metadata through inputs declared by the rule that consumes
 > it, and bind those inputs in the system configuration. Values outside the
@@ -56,33 +56,47 @@ The timestamp is set explicitly to keep the new file reproducible.
 
 ## Feed the transformed tree into the image
 
-This is the non-obvious part: adding the rule beside a predefined `target`
-pipeline does not modify that pipeline's image. The predefined pipeline already
-has its own rootfs input and will assemble that original tree.
-
-Instead, construct an explicit image graph. Its layout calculation, partition
-population, and SBOM scan must consume the transformed tree. For example,
-`core/image-populate-partitions` gets its system root this way:
+`rootfs-metadata` alone writes the file into a new tree; it does not change
+the image graph's input. Bind that input to the transformed tree:
 
 ```toml
-[systems.my-edge.rules.populate.inputs.roots.tree]
-"system" = { rule = { node = "rootfs-metadata", output = "tree" } }
+[systems.my-edge.rules.image]
+uses = "unipi/default-image"
+rules.default-layout.parameters.product = "edge"
+inputs.rootfs = { rule = { node = "rootfs-metadata", output = "tree" } }
 ```
 
-The template supplies the complete image-side chain:
+The transformed tree must feed the shared graph so layout sizing, partition
+population, and disk assembly all operate on the new content. This example
+selects `product = "edge"` from the default provider. Override it inside the
+image rule binding scope with another product or `unipi/file-layout` only when
+you need a different layout.
 
-```text
-rootfs stamp → image layout → partition population → disk assembly
-                                          ↘ SBOM generation
+The separate Unipi SBOM rule must scan the same transformed tree (the shared
+graph deliberately omits SBOMs):
+
+```toml
+[systems.my-edge.rules.sbom]
+uses = "unipi/sbom-enriched-cdx"
+<!-- <review> -->
+<!-- we have our own sbom recipe, let's use those everywhere in docs. -->
+<!-- </review> -->
+inputs.rootfs = { rule = { node = "rootfs-metadata", output = "tree" } }
 ```
 
-`core/image-layout` also sees the transformed tree so newly added content is
-included when sizing the filesystem. The final custom image does not inherit
-`target`'s automatic raw-image and SBOM publications; select them from these
-rules through `[systems.my-edge.outputs]`.
+The final custom image does not inherit automatic raw-image and SBOM
+publications — select them explicitly through `[systems.my-edge.outputs]`:
 
-To verify the stamped file without mounting the disk, the template also selects
-it directly from the transformed tree:
+```toml
+[systems.my-edge.outputs]
+"system.img" = { rule = { node = "image", output = "image" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
+"system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
+```
+
+To verify the stamped file without mounting the disk, select it directly from
+the transformed tree:
 
 ```toml
 [systems.my-edge.outputs]
@@ -90,7 +104,7 @@ it directly from the transformed tree:
 ```
 
 Start from the complete [`cookbook-rootfs-metadata`](../../templates/cookbook-rootfs-metadata/)
-project for the remaining layout, population, assembly, and SBOM bindings.
+project for the full configuration.
 
 ## When Unipi legacy identity files are required
 

@@ -157,7 +157,7 @@ The local rule name is `build-tools`; the source tree at `src/unipi-tools/` must
 
 The layer binds a directory of build artifacts to a named recipe input. Changing the source tree invalidates the build rule; changing the recipe invalidates later image work. Upstream `debian/*` defines which packages and files exist.
 
-The complete target and image-layout configuration lives in the template; these subsections focus on building the packages and passing them into the layer without duplicating the image graph.
+The remaining image configuration lives in the template and `unipi/default-image`; these subsections focus on building the packages and passing them into the layer without duplicating the image graph.
 
 ## Standalone invocation
 

@@ -1,35 +1,56 @@
 # Add another build output
 
 The [`cookbook-custom-outputs`](../../templates/cookbook-custom-outputs/)
-template is a complete example of the rules and outputs below.
+template is the runnable example for the rules and outputs below.
 
-Setting `target` or `[systems.<name>.image]` enables Bakery's predefined image
-pipeline and its reserved rule node `target`; `target.image` is the assembled
-disk image. That pipeline already publishes `system.img`,
-`system-build-info.json`, `sbom.spdx.json`, and `sbom.cdx.json`. A duplicate
-`system.img` entry in your outputs table is an error, not an override.
+A standalone system assembles its image through a shared graph:
+
+- `rules.image` with `uses = "unipi/default-image"` — the disk graph
+  (layout, partition population, disk assembly). It resolves the layout with
+  `unipi/product-layout` by default, with the product specified explicitly.
+  No inline layout or target declaration is needed.
+- `rules.sbom` with `uses = "unipi/sbom-enriched-cdx"` — Unipi's enriched
+  CycloneDX and VEX generation. This is separate from the disk graph.
+
+The predefined pipeline's image and SBOM artifacts are no longer published
+automatically. Select them in `[systems.<name>.outputs]`, including the base
+`system.img`, `system-build-info.json`, and the SBOMs. Bakery still publishes
+the standard build context separately.
 
 Additional outputs fall into two cases:
 
 - **Publish an existing artifact under another file name** — no new rule. An
-  outputs entry selects the artifact under the new name.
+  outputs entry selects the artifact under the new name (alias).
 - **Transform an artifact** — e.g. ZIP the image. This needs a rule.
 
 ## Example: publish a ZIP and a second raw-image name
 
-> The sections below do not include the already-existing system declaration
-> and disk layout.
+The snippet below is the rule and output part; keep the system declaration
+(`layer`, `architecture`) alongside it. Declare the archive rule and its
+nested input before any outputs that reference it:
 
 ```toml
+[systems.custom-outputs-edge.rules.image]
+uses = "unipi/default-image"
+rules.default-layout.parameters.product = "edge"
+
+[systems.custom-outputs-edge.rules.sbom]
+uses = "unipi/sbom-enriched-cdx"
+inputs.rootfs = { input = "rootfs" }
+
 [systems.custom-outputs-edge.rules.image-archive]
 uses = "unipi/zip"
 
 [systems.custom-outputs-edge.rules.image-archive.inputs.tree.tree]
-"system.img" = { rule = { node = "target", output = "image" } }
+"system.img" = { rule = { node = "image", output = "image" } }
 
 [systems.custom-outputs-edge.outputs]
+"system.img" = { rule = { node = "image", output = "image" } }
+"system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
 "system.img.zip" = { rule = { node = "image-archive", output = "archive" } }
-"system.raw" = { rule = { node = "target", output = "image" } }
+"system.raw" = { rule = { node = "image", output = "image" } }
 ```
 
 Build it:
@@ -40,9 +61,9 @@ Build it:
 
 The `image-archive` rule is `unipi/zip`; its `tree` input gives the archive
 its member name and source. The `tree` mapping selects the image from the
-reserved `target` node, and the separate `archive` output of `unipi/zip` is
-published as `system.img.zip`. The `system.raw` outputs entry selects the same
-underlying `target.image` artifact under a second file name.
+`image` node, and the separate `archive` output of `unipi/zip` is published as
+`system.img.zip`. The `system.raw` entry selects the same underlying image
+artifact under a second file name — an alias, not an override.
 
 > Publishing an existing artifact under another file name — like `system.raw` —
 > needs only an entry in `[systems.<name>.outputs]`. No new rule is needed.
@@ -54,26 +75,44 @@ build/custom-outputs-edge/
 ├── system.img
 ├── system.img.zip
 ├── system.raw
-├── sbom.spdx.json
+├── system-build-info.json
+├── sbom.vex.json
 ├── sbom.cdx.json
 └── ...
 ```
 
-## Details
+## Choosing the layout provider
 
-- `target = "unknown"` has no built-in layout, so give
-  `[systems.<name>.image.layout]`. The template supplies the Edge MBR layout;
-  use the same layout you need for your hardware.
-- Additional entries in `[systems.<name>.outputs]` add publications; they do
-  not remove or replace the predefined ones.
+The shared graph uses `unipi/product-layout` by default, but requires its
+product explicitly. Select the Edge layout this way:
+
+```toml
+[systems.<name>.rules.image.rules.default-layout]
+parameters.product = "edge"
+```
+
+For Gate, specify `product = "gate"` instead. The binding applies to the
+selected provider inside the image rule's scope.
+
+To use your own layout file instead — input path relative to the downstream
+project — select the file provider:
+
+```toml
+[systems.<name>.rules.image.rules.default-layout]
+uses = "unipi/file-layout"
+inputs.layout = { path = "layouts/custom-edge.toml" }
+```
+
+Any other provider returning a layout file can replace it. The layout provider
+is never inferred from the layer, system, or image name.
 
 ## Apply the same pattern to your rule
 
-`target.image` is simply an artifact reference. Any custom rule accepting an
+`image` output is simply an artifact reference. Any custom rule accepting an
 assembled image can receive it through an input binding:
 
 ```toml
-inputs.image = { rule = { node = "target", output = "image" } }
+inputs.image = { rule = { node = "image", output = "image" } }
 ```
 
 Additional files can go into the same `zip` input tree with an entry per file.
@@ -82,8 +121,8 @@ not provide the transformation you need.
 
 ## Custom graphs
 
-Custom graphs are different: without the predefined pipeline, their
-`[systems.<name>.outputs]` must explicitly select the desired artifacts. Merely
-creating an output inside a rule does not automatically publish it. For
-release pipelines such as `unipi/release-baseos`, check the rule's declared
-output names rather than assuming they match `target`.
+Standalone systems build explicitly — `[systems.<name>.outputs]` selects what
+gets published, and creating an output inside a rule does not publish it. For
+release-style pipelines such as `unipi/release-baseos`, check the rule's
+declared output names (`layout`, `image`, `partitions` on the image graph, plus
+the SBOM outputs) rather than assuming they match a reserved `target`.

@@ -1,0 +1,15 @@
+description = "Pass-through image layout provider forwarding a project-local layout file unchanged."
+category = "Image Assembly"
+
+[inputs.layout]
+kind = "file"
+description = "Plain Rugix ImageLayout TOML to forward unchanged."
+
+[execution]
+type = "run"
+command = ["/bin/sh", "-c", "mkdir -p /run/rugix/bakery/work/outputs && cp /run/rugix/bakery/work/inputs/layout /run/rugix/bakery/work/outputs/layout.toml"]
+
+[execution.outputs.layout]
+kind = "file"
+path = "layout.toml"
+description = "Unmodified input layout."

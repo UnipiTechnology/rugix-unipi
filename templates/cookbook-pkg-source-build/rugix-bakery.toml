@@ -5,21 +5,17 @@ unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "
 [systems.source-build]
 layer = "source-build"
 architecture = "arm64"
-target = "unknown"
 
-[systems.source-build.image.layout]
-type = "mbr"
+[systems.source-build.rules.image]
+uses = "unipi/default-image"
+rules.default-layout.parameters.product = "edge"
 
-[[systems.source-build.image.layout.partitions]]
-name = "boot"
-size = "128MiB"
-filesystem = { type = "fat32" }
-type = "0c"
-root = "system/boot/firmware"
+[systems.source-build.rules.sbom]
+uses = "unipi/sbom-enriched-cdx"
+inputs.rootfs = { input = "rootfs" }
 
-[[systems.source-build.image.layout.partitions]]
-name = "system"
-filesystem = { type = "ext4" }
-type = "83"
-root = "system"
-bootable = true
+[systems.source-build.outputs]
+"system.img" = { rule = { node = "image", output = "image" } }
+"system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }

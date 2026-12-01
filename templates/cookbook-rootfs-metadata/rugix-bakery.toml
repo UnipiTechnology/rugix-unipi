@@ -11,31 +11,18 @@ uses = "rootfs-metadata"
 inputs.tree = { input = "rootfs" }
 inputs.context = { input = "context" }
 
-[systems.my-edge.rules.layout]
-uses = "core/image-layout"
-inputs.layout = { path = "layouts/edge.toml" }
-inputs.roots = { tree = { "system" = { rule = { node = "rootfs-metadata", output = "tree" } } } }
-inputs.layer = { input = "layer" }
-
-[systems.my-edge.rules.populate]
-uses = "core/image-populate-partitions"
-inputs.layout = { path = "layouts/edge.toml" }
-inputs.image = { rule = { node = "layout", output = "image" } }
-inputs.roots = { tree = { "system" = { rule = { node = "rootfs-metadata", output = "tree" } } } }
-
-[systems.my-edge.rules.assemble]
-uses = "core/assemble-disk"
-inputs.image = { rule = { node = "layout", output = "image" } }
-inputs.partitions = { rule = { node = "populate", output = "partitions" } }
+[systems.my-edge.rules.image]
+uses = "unipi/default-image"
+rules.default-layout.parameters.product = "edge"
+inputs.rootfs = { rule = { node = "rootfs-metadata", output = "tree" } }
 
 [systems.my-edge.rules.sbom]
-uses = "core/sbom"
-inputs.tree = { rule = { node = "rootfs-metadata", output = "tree" } }
-inputs.context = { input = "context" }
+uses = "unipi/sbom-enriched-cdx"
+inputs.rootfs = { rule = { node = "rootfs-metadata", output = "tree" } }
 
 [systems.my-edge.outputs]
-"system.img" = { rule = { node = "assemble", output = "image" } }
+"system.img" = { rule = { node = "image", output = "image" } }
 "example-release.json" = { select = { source = { rule = { node = "rootfs-metadata", output = "tree" } }, path = "etc/example-release.json", kind = "file" } }
 "system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
-"sbom.spdx.json" = { rule = { node = "sbom", output = "spdx" } }
-"sbom.cdx.json" = { rule = { node = "sbom", output = "cyclonedx" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }

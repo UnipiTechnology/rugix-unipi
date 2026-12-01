@@ -1,0 +1,22 @@
+description = "Select a product image layout from a layouts directory and emit it as a file."
+category = "Image Assembly"
+
+[inputs.layouts]
+kind = "directory"
+default = { path = "layouts" }
+description = "Directory of product layouts (<product>.toml). Defaults to the Unipi repository's layouts directory."
+
+[parameters.product]
+# <review>
+# on second thought this should not be a default, but instead should loudly fail if unspecified.
+# </review>
+description = "Unipi product whose layout to select (edge, gate, patron or neuron)."
+
+[execution]
+type = "run"
+command = ["/bin/sh", "/run/rugix/bakery/work/rule/select.sh"]
+
+[execution.outputs.layout]
+kind = "file"
+path = "layout.toml"
+description = "Selected image layout (<product>.toml)."

@@ -15,4 +15,4 @@ approach and maintenance trade-offs.
 ```
 
 Outputs in `build/minimal-edge/`: `system.img`, `system-build-info.json`,
-`sbom.spdx.json`, and `sbom.cdx.json`.
+`sbom.vex.json`, and `sbom.cdx.json`.

@@ -6,10 +6,6 @@ kind = "directory"
 [inputs.layer]
 kind = "directory"
 
-[inputs.layout]
-kind = "file"
-description = "Plain Rugix ImageLayout TOML — the single source of disk geometry, bound per system to a project file."
-
 [inputs.context]
 kind = "file"
 
@@ -27,14 +23,13 @@ description = "sw-description hardware-compatibility entries, comma-separated (b
 [parameters.mmcdev]
 description = "Target device for the full install, e.g. /dev/mmcblk0. The sole source for the sw-description devices — bound into the bundle rule parameter."
 
+[rule-parameters.default-layout]
+description = "Provide the ImageLayout TOML used for disk assembly and SWU generation."
+default = { uses = "product-layout" }
+outputs.layout = { kind = "file", description = "Selected image layout." }
+
 [execution]
 type = "graph"
-
-[execution.rules.layout]
-uses = "core/image-layout"
-inputs.layout = { input = "layout" }
-inputs.roots = { tree = { "system" = { input = "rootfs" } } }
-inputs.layer = { input = "layer" }
 
 [execution.rules.img-info]
 uses = "img-info"
@@ -42,16 +37,11 @@ inputs.tree = { input = "rootfs" }
 inputs.context = { input = "context" }
 parameters.image-name = { parameter = "image-name" }
 
-[execution.rules.populate]
-uses = "core/image-populate-partitions"
-inputs.layout = { input = "layout" }
-inputs.image = { rule = { node = "layout", output = "image" } }
-inputs.roots = { tree = { "system" = { rule = { node = "img-info", output = "tree" } } } }
-
-[execution.rules.assemble]
-uses = "core/assemble-disk"
-inputs.image = { rule = { node = "layout", output = "image" } }
-inputs.partitions = { rule = { node = "populate", output = "partitions" } }
+[execution.rules.image]
+uses = "default-image"
+rules.default-layout = { uses = { rule-parameter = "default-layout" } }
+inputs.rootfs = { rule = { node = "img-info", output = "tree" } }
+inputs.layer = { input = "layer" }
 
 [execution.rules.sbom]
 uses = "sbom-enriched-cdx"
@@ -76,11 +66,11 @@ outputs."update.zip" = { kind = "file", description = "Flat SWUpdate update zip.
 
 [execution.rules.bundle]
 uses = { rule-parameter = "bundle" }
-inputs.image = { rule = { node = "assemble", output = "image" } }
-inputs.partitions = { rule = { node = "populate", output = "partitions" } }
+inputs.image = { rule = { node = "image", output = "image" } }
+inputs.partitions = { rule = { node = "image", output = "partitions" } }
 inputs.rootfs = { rule = { node = "img-info", output = "tree" } }
 inputs.layer = { input = "layer" }
-inputs.layout = { input = "layout" }
+inputs.layout = { rule = { node = "image", output = "layout" } }
 inputs.context = { input = "context" }
 inputs."sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
 inputs."sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
@@ -93,11 +83,11 @@ parameters.platform = { parameter = "platform" }
 uses = "zip"
 
 [execution.rules.image-archive.inputs.tree.tree]
-"system.img" = { rule = { node = "assemble", output = "image" } }
+"system.img" = { rule = { node = "image", output = "image" } }
 "sbom.zip" = { rule = { node = "sbom", output = "sbom.zip" } }
 
 [execution.outputs]
-image = { rule = { node = "assemble", output = "image" } }
+image = { rule = { node = "image", output = "image" } }
 "update.zip" = { rule = { node = "bundle", output = "update.zip" } }
 "sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
 "sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }

@@ -9,7 +9,7 @@ mixins = ["img-cleanup"]
 
 [systems.edge.rules.release]
 uses = "release-baseos"
-inputs.layout = { path = "layouts/edge.toml" }
+rules.default-layout.parameters.product = "edge"
 parameters.image-name = "baseos-edge"
 parameters.hardware-compatibility = "1.0"
 parameters.mmcdev = "/dev/mmcblk0"
@@ -28,7 +28,7 @@ mixins = ["img-cleanup"]
 
 [systems.gate.rules.release]
 uses = "release-baseos"
-inputs.layout = { path = "layouts/gate.toml" }
+rules.default-layout.parameters.product = "gate"
 parameters.image-name = "baseos-gate"
 parameters.hardware-compatibility = "1.0,2.0"
 parameters.mmcdev = "/dev/mmcblk1"
@@ -47,7 +47,7 @@ mixins = ["img-cleanup"]
 
 [systems.patron.rules.release]
 uses = "release-baseos"
-inputs.layout = { path = "layouts/patron.toml" }
+rules.default-layout.parameters.product = "patron"
 parameters.image-name = "baseos-patron"
 parameters.hardware-compatibility = "1.0,2.0"
 parameters.mmcdev = "/dev/mmcblk2"
@@ -66,7 +66,7 @@ mixins = ["img-cleanup"]
 
 [systems.neuron.rules.release]
 uses = "release-baseos"
-inputs.layout = { path = "layouts/neuron.toml" }
+rules.default-layout.parameters.product = "neuron"
 parameters.image-name = "baseos-neuron"
 parameters.mmcdev = "/dev/mmcblk0"
 

@@ -8,7 +8,7 @@ architecture = "arm64"
 
 [systems.edge.rules.release]
 uses = "unipi/release-baseos"
-inputs.layout = { path = "layouts/edge.toml" }
+rules.default-layout.parameters.product = "edge"
 parameters.image-name = "bootstrap-edge"
 parameters.mmcdev = "/dev/mmcblk0"
 

@@ -10,15 +10,16 @@ retaining the components needed for an Edge image.
 
 ## Build the image
 
-The template's `minimal-edge` system supplies arm64 and an explicit Edge MBR
-layout, so Bakery's predefined pipeline can assemble the root layer.
+The template's `minimal-edge` system supplies arm64 and selects `edge` from
+`unipi/product-layout`. The shared `unipi/default-image` graph supplies the
+Edge MBR layout, so no inline layout block is needed.
 
 ```sh
 ./run-bakery bake system minimal-edge --release-version 0.0.0-dev
 ```
 
 Expected files include `build/minimal-edge/system.img`,
-`system-build-info.json`, `sbom.spdx.json`, and `sbom.cdx.json`.
+`system-build-info.json`, `sbom.vex.json`, and `sbom.cdx.json`.
 
 ## Why excluding a parent recipe does not work
 

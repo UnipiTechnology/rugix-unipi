@@ -8,25 +8,18 @@ unipi = { git = "https://github.com/UnipiTechnology/rugix-unipi.git", branch = "
 [systems.my-edge]
 layer = "unipi/baseos-edge"
 architecture = "arm64"
-target = "unknown"
 mixins = ["ssh"]
 
-# `target = "unknown"` needs an explicit partition layout. This is the Edge
-# MBR single-boot geometry, copied from unipi/layouts/edge.toml — the same
-# file the release-baseos pipeline consumes. Adjust sizes for your board.
-[systems.my-edge.image.layout]
-type = "mbr"
+[systems.my-edge.rules.image]
+uses = "unipi/default-image"
+rules.default-layout.parameters.product = "edge"
 
-[[systems.my-edge.image.layout.partitions]]
-name = "boot"
-size = "128MiB"
-filesystem = { type = "fat32" }
-type = "0c"
-root = "system/boot/firmware"
+[systems.my-edge.rules.sbom]
+uses = "unipi/sbom-enriched-cdx"
+inputs.rootfs = { input = "rootfs" }
 
-[[systems.my-edge.image.layout.partitions]]
-name = "system"
-filesystem = { type = "ext4" }
-type = "83"
-root = "system"
-bootable = true
+[systems.my-edge.outputs]
+"system.img" = { rule = { node = "image", output = "image" } }
+"system-build-info.json" = { select = { source = { input = "rootfs" }, path = "etc/rugix/system-build-info.json", kind = "file" } }
+"sbom.vex.json" = { rule = { node = "sbom", output = "sbom.vex.json" } }
+"sbom.cdx.json" = { rule = { node = "sbom", output = "sbom.cdx.json" } }
