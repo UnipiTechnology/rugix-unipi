@@ -3,7 +3,7 @@ FROM debian:trixie
 
 RUN apt-get update
 RUN apt-get install -y --no-install-recommends \
-      zip cpio pigz fdisk python3 locales swugenerator
+      zip cpio pigz fdisk python3 python3-jinja2 locales swugenerator
 RUN rm -rf /var/lib/apt/lists/*
 
 # Frozen-format note: make-swu.py pins LC_ALL=en_US.UTF-8 — zip member

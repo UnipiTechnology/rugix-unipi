@@ -31,6 +31,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
 # Pin the collation used to enumerate zip members (frozen zip member order).
 # The `swu` env generates en_US.UTF-8 — a C-locale run would order members
 # differently.
@@ -217,132 +219,60 @@ def require_single_rootfs(manifest: dict) -> None:
 
 # ── renderers (complete text; no libconf @@shorthand@@ expansion) ─────────────
 
-def render_sfdisk_table(manifest: dict, mmcdev: str) -> str:
-    """Generate an sfdisk-format partition table for clearfs.sh.
+TEMPLATE_ENV = Environment(
+    loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"),
+    undefined=StrictUndefined,
+    keep_trailing_newline=True,
+    autoescape=False,
+)
 
-    The last partition's size is replaced with $((FULL_SIZE-start)) so it
-    fills the target device regardless of eMMC capacity.
-    """
+
+def render_template(name: str, values: dict) -> str:
+    return TEMPLATE_ENV.get_template(name).render(**values)
+
+
+def build_render_context(manifest: dict, mmcdev: str, hw_compat: list) -> dict:
     label = sfdisk_label(manifest["partition_table"]["label"])
-    lines = [f"label: {label}", f"device: {mmcdev}", "unit: sectors", ""]
-    partitions = manifest["partitions"]
-
-    for i, part in enumerate(partitions):
-        node = f"{mmcdev}p{part['number']}"
-
-        if i == len(partitions) - 1:
-            size_str = f"$((FULL_SIZE-{part['start_sector']}))"
-        else:
-            size_str = str(part["size_sectors"])
-
-        entry = (
-            f"{node} : start= {part['start_sector']}, "
-            f"size= {size_str}, type={sfdisk_type(label, part['type'])}"
-        )
-        if part["bootable"]:
-            if label == "gpt":
-                entry += ', attrs="LegacyBIOSBootable"'
-            else:
-                entry += ", bootable"
-        lines.append(entry)
-
-    return "\n".join(lines) + "\n"
-
-
-def render_sw_description(manifest: dict, mmcdev: str, hw_compat: list) -> str:
-    platform = manifest["platform"]
-    platform_upper = platform.upper()
-    version = manifest["release"]["version"]
-    hardware = ", ".join(f'"{compat}"' for compat in hw_compat)
     parts = manifest["partitions"]
-    images = "".join(
-        f"""        {{
-            filename = "partition-{p['number']}.{fs_type_for_swu(p['filesystem'])}.gz";
-            device = "{mmcdev}p{p['number']}";
-            compressed = "zlib";
-            installed-directly = true;
-        }}{"," if not (idx == len(parts) - 1) else ""}
-"""
-        for idx, p in enumerate(parts)
-    )
-    return f"""software = {{
-  version = "{version}";
-  description = "Full OS Install for Unipi {platform_upper} based PLC/gateway";
-  hardware-compatibility: [ {hardware} ];
+    partitions = []
+    for index, part in enumerate(parts):
+        last = index == len(parts) - 1
+        if part["bootable"]:
+            bootable = ', attrs="LegacyBIOSBootable"' if label == "gpt" else ", bootable"
+        else:
+            bootable = ""
+        partitions.append(
+            {
+                "filename": f"partition-{part['number']}.{fs_type_for_swu(part['filesystem'])}.gz",
+                "device": f"{mmcdev}p{part['number']}",
+                "start_sector": part["start_sector"],
+                "size": (
+                    f"$((FULL_SIZE-{part['start_sector']}))"
+                    if last
+                    else str(part["size_sectors"])
+                ),
+                "type": sfdisk_type(label, part["type"]),
+                "bootable": bootable,
+            }
+        )
 
-  {platform} = {{
-    scripts: (
-        {{
-            filename = "clearfs.sh";
-            type = "preinstall";
-            installed-directly = true;
-        }}
-    );
-
-    images: (
-{images}    );
-  }};
-}}
-"""
-
-
-def render_uboot_description(manifest: dict, mmcdev: str, hw_compat: list) -> str:
-    platform = manifest["platform"]
-    platform_upper = platform.upper()
-    version = manifest["release"]["version"]
-    hardware = ", ".join(f'"{compat}"' for compat in hw_compat)
-    blobs = manifest["raw_blobs"]
-    images = "".join(
-        f"""        {{
-            filename = "{b['name']}";
-            device = "{mmcdev}";
-            offset = "{offset_to_swu(b['offset'])}";
-        }}{"," if not (idx == len(blobs) - 1) else ""}
-"""
-        for idx, b in enumerate(blobs)
-    )
-    return f"""software = {{
-  version = "{version}";
-  description = "U-boot update for Unipi {platform_upper} based PLC/gateway";
-  hardware-compatibility: [ {hardware} ];
-
-  {platform} = {{
-    images: (
-{images}    );
-  }};
-}}
-"""
-
-
-def render_clearfs_sh(manifest: dict, mmcdev: str) -> str:
-    platform_upper = manifest["platform"].upper()
-    sfdisk_table = render_sfdisk_table(manifest, mmcdev)
-    return f"""#!/bin/sh
-# Re-partition the eMMC for Unipi {platform_upper}
-# Generated by the bundle-swu rule — partition table sourced from the assembled disk
-
-# LEDs blinking in deploy (fast) mode
-. /scripts/init-premount/ledfunc.sh.in
-setled_deploy_mode
-
-ENDING_SEC=33
-MMC_SIZE_SEC=$(blockdev --getsz "{mmcdev}")
-FULL_SIZE=$((MMC_SIZE_SEC - ENDING_SEC))
-
-cat << EOF > /tmp/partable
-{sfdisk_table}EOF
-
-echo "I
-/tmp/partable
-p
-w
-" | fdisk "{mmcdev}"
-
-rm /tmp/partable
-sync
-sleep 1
-sync
-"""
+    return {
+        "platform": manifest["platform"],
+        "platform_upper": manifest["platform"].upper(),
+        "version": manifest["release"]["version"],
+        "hardware": ", ".join(f'"{compat}"' for compat in hw_compat),
+        "mmcdev": mmcdev,
+        "label": label,
+        "partitions": partitions,
+        "raw_blobs": [
+            {
+                "filename": blob["name"],
+                "device": mmcdev,
+                "offset": offset_to_swu(blob["offset"]),
+            }
+            for blob in manifest["raw_blobs"]
+        ],
+    }
 
 
 # ── compression + .swu packaging ──────────────────────────────────────────────
@@ -470,18 +400,19 @@ def main() -> None:
     if RENDERED.exists():
         shutil.rmtree(RENDERED)
     RENDERED.mkdir(parents=True)
+    render_values = build_render_context(manifest, mmcdev, hw_compat)
     print(">>> [swu] rendering sw-description inputs from the assembly artifacts...")
 
     sw_description = RENDERED / "sw-description"
-    sw_description.write_text(render_sw_description(manifest, mmcdev, hw_compat))
+    sw_description.write_text(render_template("sw-description.j2", render_values))
 
     clearfs = RENDERED / "clearfs.sh"
-    clearfs.write_text(render_clearfs_sh(manifest, mmcdev))
+    clearfs.write_text(render_template("clearfs.sh.j2", render_values))
     clearfs.chmod(0o755)
 
     if has_uboot:
         (RENDERED / "sw-uboot-description").write_text(
-            render_uboot_description(manifest, mmcdev, hw_compat)
+            render_template("sw-uboot-description.j2", render_values)
         )
 
     # ── archive.swu ────────────────────────────────────────────────────────────

@@ -1,0 +1,24 @@
+software = {
+  version = "{{ version }}";
+  description = "Full OS Install for Unipi {{ platform_upper }} based PLC/gateway";
+  hardware-compatibility: [ {{ hardware }} ];
+
+  {{ platform }} = {
+    scripts: (
+        {
+            filename = "clearfs.sh";
+            type = "preinstall";
+            installed-directly = true;
+        }
+    );
+
+    images: (
+{% for partition in partitions %}        {
+            filename = "{{ partition.filename }}";
+            device = "{{ partition.device }}";
+            compressed = "zlib";
+            installed-directly = true;
+        }{{ "," if not loop.last else "" }}
+{% endfor %}    );
+  };
+};

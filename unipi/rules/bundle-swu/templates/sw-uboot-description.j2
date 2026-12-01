@@ -1,0 +1,15 @@
+software = {
+  version = "{{ version }}";
+  description = "U-boot update for Unipi {{ platform_upper }} based PLC/gateway";
+  hardware-compatibility: [ {{ hardware }} ];
+
+  {{ platform }} = {
+    images: (
+{% for blob in raw_blobs %}        {
+            filename = "{{ blob.filename }}";
+            device = "{{ blob.device }}";
+            offset = "{{ blob.offset }}";
+        }{{ "," if not loop.last else "" }}
+{% endfor %}    );
+  };
+};
