@@ -30,6 +30,7 @@ mixins = ["img-cleanup"]
 uses = "release-baseos"
 rules.default-layout.parameters.product = "gate"
 parameters.image-name = "baseos-gate"
+parameters.platform = "g1"
 parameters.hardware-compatibility = "1.0,2.0"
 parameters.mmcdev = "/dev/mmcblk1"
 
@@ -49,6 +50,7 @@ mixins = ["img-cleanup"]
 uses = "release-baseos"
 rules.default-layout.parameters.product = "patron"
 parameters.image-name = "baseos-patron"
+parameters.platform = "zulu"
 parameters.hardware-compatibility = "1.0,2.0"
 parameters.mmcdev = "/dev/mmcblk2"
 

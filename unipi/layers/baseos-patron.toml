@@ -4,6 +4,7 @@ recipes = [
     "apt-repo",
     "platform-unipi",
     "platform-imx",
+    "pkg-firmware",
     "pkg-altboot",
     "cfg-radio",
     "img-baseos-postinst",
@@ -15,6 +16,10 @@ non_free = "yes"
 
 [parameters.platform-unipi]
 unipi_kernel_modules = "yes"
+
+[parameters.pkg-firmware]
+# TODO: Review automatic firmware-update handling; forced updates are disabled for now.
+fwupdate_force = "no"
 
 [parameters.cfg-radio]
 wifi = "no"

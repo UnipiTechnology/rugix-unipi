@@ -50,6 +50,9 @@ OPTS=(
     "--include=zstd"
     "--include=login"
     "--include=polkitd"
+    # TODO: removing this is a breaking change that should likely be announced or postponed to forky
+    "--include=systemd-sysv"
+    "--include=udev"
     "--variant=apt"
 )
 TARGET_MIRROR=""
