@@ -45,7 +45,7 @@ jobs:
           printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
 
   bake-template:
-    name: Bake ${{ matrix.template }}
+    name: Bake ${{ matrix.template.template }}
     needs: matrix
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
@@ -67,11 +67,11 @@ jobs:
           ./run-bakery init \
             --template-repo https://github.com/UnipiTechnology/rugix-unipi.git \
             --template-rev "$GITHUB_SHA" \
-            "${{ matrix.template }}"
+            "${{ matrix.template.template }}"
       - name: Bake system
         working-directory: ci-project
-        run: ./run-bakery bake system "${{ matrix.system }}" --release-version 0.0.0-ci
+        run: ./run-bakery bake system "${{ matrix.template.system }}" --release-version 0.0.0-ci
       - name: Bake source packages
-        if: matrix.template == 'cookbook-pkg-source-build'
+        if: matrix.template.template == 'cookbook-pkg-source-build'
         working-directory: ci-project
         run: ./run-bakery bake rule build-tools.toml build/tools
