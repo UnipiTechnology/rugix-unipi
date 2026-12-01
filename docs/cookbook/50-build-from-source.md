@@ -126,13 +126,13 @@ set -eu
 
 # apt-get, rather than raw dpkg -i, resolves runtime dependencies.
 apt-get update -y
-apt-get install -y "$RECIPE_INPUTS_DIR"/packages/*.deb
+apt-get install -y --allow-downgrades "$RECIPE_INPUTS_DIR"/packages/*.deb
 dpkg -L unipi-firmware-tools
 ```
 
 `RECIPE_INPUTS_DIR` is read-only. Do not derive the input collection by executing against the host root so nothing leaks from the builder into the target rootfs.
 
-The wildcard installs all generated packages, including `unipi-tools-dev`; the final `dpkg -L` command only lists the installed files as a check. To exclude development headers from the image, select only the required `.deb` files in the recipe or filter the package output directory.
+The wildcard installs all generated packages, including `unipi-tools-dev`; the final `dpkg -L` command only lists the installed files as a check. A pinned local package can be older than its repository counterpart, so `--allow-downgrades` explicitly permits that replacement. To exclude development headers from the image, select only the required `.deb` files in the recipe or filter the package output directory.
 
 ## 4. Bind the build into a layer
 
