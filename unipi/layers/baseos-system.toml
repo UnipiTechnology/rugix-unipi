@@ -12,6 +12,8 @@ recipes = [
     "cfg-systemd-dhcp-dns",
     # use eth0 instead of enp1s0
     "cfg-systemd-simple-interface-names",
+    # require any network device to be up before moving forward with the boot
+    "cfg-systemd-wait-online-any",
     # mount /tmp as tmpfs
     "cfg-tmp-in-ram",
     # install administration tools
