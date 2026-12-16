@@ -2,6 +2,7 @@ parent = "baseos-user"
 
 recipes = [
 	"apt-repo",
+    "cfg-fstab",
     "platform-unipi",
     "platform-rpi",
     "pkg-firmware",
@@ -31,3 +32,6 @@ led_proxy = "yes"
 wifi = "yes"
 lte = "yes"
 bluetooth = "yes"
+
+[parameters.cfg-fstab]
+firmware_partition = "/dev/mmcblk0p1"

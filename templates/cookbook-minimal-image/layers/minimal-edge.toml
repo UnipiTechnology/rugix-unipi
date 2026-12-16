@@ -6,6 +6,8 @@ recipes = [
     "rugix-extra/debian-setup-timesyncd",
     "unipi/svc-autoreprovision-host-keys",
     "unipi/svc-autoresize-partition",
+    "unipi/cfg-fstab",
+    "unipi/cfg-tmp-in-ram",
     "unipi/cfg-journald-volatile",
     "unipi/cfg-systemd-dhcp-dns",
     "unipi/cfg-systemd-simple-interface-names",
@@ -31,6 +33,9 @@ hostname = "unipi"
 [parameters."unipi/apt-repo"]
 product = "edge"
 non_free = "yes"
+
+[parameters."unipi/cfg-fstab"]
+firmware_partition = "/dev/mmcblk0p1"
 
 [parameters."unipi/platform-unipi"]
 unipi_kernel_modules = "yes"

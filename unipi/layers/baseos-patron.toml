@@ -2,6 +2,7 @@ parent = "baseos-user"
 
 recipes = [
     "apt-repo",
+    "cfg-fstab",
     "platform-unipi",
     "platform-imx",
     "pkg-firmware",

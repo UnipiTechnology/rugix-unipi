@@ -12,6 +12,8 @@ recipes = [
     "cfg-systemd-dhcp-dns",
     # use eth0 instead of enp1s0
     "cfg-systemd-simple-interface-names",
+    # mount /tmp as tmpfs
+    "cfg-tmp-in-ram",
     # install administration tools
     "pkg-tools",
     "core/set-hostname",

@@ -2,10 +2,12 @@ parent = "baseos-user"
 
 recipes = [
     "apt-repo",
+    "cfg-fstab",
     "platform-rpi",
     "platform-unipi",
     "pkg-firmware",
     "img-password-generator-web",
+    "img-baseos-postinst",
 ]
 
 [parameters.apt-repo]
@@ -16,5 +18,11 @@ non_free = "no"
 unipi_kernel_modules = "yes"
 u_boot = "no"
 
+[parameters.img-baseos-postinst]
+config_txt = "yes"
+
 [parameters.platform-rpi]
 getty_on_fb = "yes"
+
+[parameters.cfg-fstab]
+firmware_partition = "/dev/mmcblk0p1"

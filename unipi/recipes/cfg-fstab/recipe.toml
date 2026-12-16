@@ -1,0 +1,4 @@
+description = "Configure root and optional firmware mounts in /etc/fstab"
+
+[parameters]
+firmware_partition = { default = "", description = "Block device to mount at /boot/firmware using VFAT and systemd automount" }
