@@ -68,6 +68,9 @@ jobs:
             --template-repo https://github.com/UnipiTechnology/rugix-unipi.git \
             --template-rev "$GITHUB_SHA" \
             "${{ matrix.template.template }}"
+      - name: Pin Unipi repository to this revision
+        working-directory: ci-project
+        run: sed -i "/^unipi = /s/branch = \"main\"/rev = \"$GITHUB_SHA\"/" rugix-bakery.toml
       - name: Bake system
         working-directory: ci-project
         run: ./run-bakery bake system "${{ matrix.template.system }}" --release-version 0.0.0-ci
