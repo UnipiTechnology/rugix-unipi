@@ -217,6 +217,25 @@ def require_single_rootfs(manifest: dict) -> None:
         die('no rootfs slot in manifest (no partition with root == "system" or slot "rootfs")')
 
 
+def installed_package_version(rootfs: Path, package_name: str) -> str | None:
+    status_path = rootfs / "var/lib/dpkg/status"
+    if not status_path.is_file():
+        return None
+
+    for stanza in status_path.read_text().split("\n\n"):
+        package = None
+        version = None
+        for line in stanza.splitlines():
+            if line.startswith("Package: "):
+                package = line.removeprefix("Package: ").strip()
+            elif line.startswith("Version: "):
+                version = line.removeprefix("Version: ").strip()
+        if package == package_name:
+            return version or None
+
+    return None
+
+
 # ── renderers (complete text; no libconf @@shorthand@@ expansion) ─────────────
 
 TEMPLATE_ENV = Environment(
@@ -387,6 +406,11 @@ def main() -> None:
     manifest = build_manifest(layout, geometry, context, platform_arg)
     require_single_rootfs(manifest)
     has_uboot = bool(manifest.get("raw_blobs"))
+    uboot_version = None
+    if has_uboot:
+        uboot_version = installed_package_version(rootfs, "unipi-u-boot")
+        if not uboot_version:
+            die("unipi-u-boot package version not found in the rootfs dpkg status")
 
     if not image_name:
         die("parameter 'image-name' must not be empty (sbom member names derive from it)")
@@ -413,7 +437,10 @@ def main() -> None:
 
     if has_uboot:
         (RENDERED / "sw-uboot-description").write_text(
-            render_template("sw-uboot-description.j2", render_values)
+            render_template(
+                "sw-uboot-description.j2",
+                {**render_values, "version": uboot_version},
+            )
         )
 
     # ── archive.swu ────────────────────────────────────────────────────────────

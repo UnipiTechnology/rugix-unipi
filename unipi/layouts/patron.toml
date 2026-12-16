@@ -1,8 +1,12 @@
 type = "gpt"
 
 [[raw-blobs]]
+# U-Boot uses about 2 MiB. Preserve the remaining space for potential
+# user data, with the first partition starting exactly 8 MiB into the disk.
+# 8159 KiB + the 33 KiB offset = 8192 KiB = 8 MiB.
 file = "roots/system/usr/lib/u-boot/unipi-zulu/signed-flash.bin"
 offset = "33k"
+size = "8159KiB"
 
 [[partitions]]
 name = "system"

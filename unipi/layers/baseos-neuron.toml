@@ -16,7 +16,6 @@ non_free = "no"
 
 [parameters.platform-unipi]
 unipi_kernel_modules = "yes"
-u_boot = "no"
 
 [parameters.img-baseos-postinst]
 config_txt = "yes"
